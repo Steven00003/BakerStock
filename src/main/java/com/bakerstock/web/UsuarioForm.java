@@ -9,21 +9,19 @@ import jakarta.validation.constraints.Pattern;
 
 public class UsuarioForm {
 
-	@NotBlank(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.usuario.nombre.obligatorio}")
 	private String nombre;
 
-	@NotBlank(message = "DATO_INVALIDO")
-	@Email(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.usuario.correo.obligatorio}")
+	@Email(message = "{validacion.usuario.correo.invalido}")
 	private String correo;
 
-	@NotNull(message = "DATO_INVALIDO")
+	@NotNull(message = "{validacion.usuario.rol.obligatorio}")
 	private Rol rol;
 
 	/**
 	 * NFR-BAK-004: mínimo 8 caracteres con al menos una letra y un número.
 	 */
-	@NotBlank(message = "DATO_INVALIDO")
-	@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$", message = "DATO_INVALIDO")
 	private String contrasena;
 
 	public String getNombre() {

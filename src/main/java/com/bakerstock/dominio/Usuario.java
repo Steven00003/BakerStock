@@ -40,6 +40,12 @@ public class Usuario {
 	@Column(nullable = false)
 	private boolean activo;
 
+	@Column(name = "debe_cambiar_contrasena", nullable = false, columnDefinition = "boolean not null default false")
+	private boolean debeCambiarContrasena;
+
+	@Column(name = "actualizado_en")
+	private LocalDateTime actualizadoEn;
+
 	@Column(name = "creado_en", nullable = false, updatable = false)
 	private LocalDateTime creadoEn;
 
@@ -87,6 +93,22 @@ public class Usuario {
 		this.activo = activo;
 	}
 
+	public boolean isDebeCambiarContrasena() {
+		return debeCambiarContrasena;
+	}
+
+	public void setDebeCambiarContrasena(boolean debeCambiarContrasena) {
+		this.debeCambiarContrasena = debeCambiarContrasena;
+	}
+
+	public LocalDateTime getActualizadoEn() {
+		return actualizadoEn;
+	}
+
+	public void setActualizadoEn(LocalDateTime actualizadoEn) {
+		this.actualizadoEn = actualizadoEn;
+	}
+
 	public LocalDateTime getCreadoEn() {
 		return creadoEn;
 	}
@@ -94,7 +116,7 @@ public class Usuario {
 	@PrePersist
 	void asignarCreadoEn() {
 		if (creadoEn == null) {
-			creadoEn = LocalDateTime.now();
+			creadoEn = LocalDateTime.now(java.time.ZoneId.of("America/Bogota"));
 		}
 	}
 

@@ -9,3 +9,5 @@ target/
 .settings/
 
 *.log
+*.bat
+*.ps1

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Compra sugerida — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-cart-plus" aria-hidden="true"></i>
+					La despensa
+				</span>
+				<h1 class="titulo-pagina">Compra sugerida</h1>
+				<p class="texto-pagina"
+						th:text="'Insumos en su stock mínimo o por debajo. Objetivo: mínimo × ' + ${factorObjetivo} + ', redondeado hacia arriba.'">
+					Insumos en su stock mínimo o por debajo.
+				</p>
+			</div>
+		</header>
+
+		<div class="estado-vacio" th:if="${grupos.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay insumos para sugerir</h2>
+			<p class="texto-pagina">Todos los insumos activos con mínimo mayor que cero están por encima de su stock mínimo.</p>
+			<a class="btn btn-outline-secondary" th:href="@{/alertas}">Ver alertas</a>
+		</div>
+
+		<div class="rejilla-sugerencias" th:unless="${grupos.isEmpty()}">
+			<article class="panel sugerencia-grupo" th:each="grupo : ${grupos}">
+				<header class="sugerencia-grupo__cabecera">
+					<div>
+						<h2 class="panel__titulo" th:text="${grupo.nombre}">Proveedor</h2>
+						<p class="texto-pagina" th:if="${grupo.sinProveedor}">Elige proveedor al preparar la orden.</p>
+					</div>
+					<a class="btn btn-primary btn-brillo" th:if="${puedePreparar}" th:href="${grupo.urlPreparacion}">
+						<i class="bi bi-clipboard-plus" aria-hidden="true"></i>
+						Preparar orden
+					</a>
+				</header>
+
+				<div class="panel-tabla">
+					<div class="tabla-envoltura">
+						<table class="tabla-suave">
+							<thead>
+								<tr>
+									<th scope="col">Insumo</th>
+									<th scope="col">Stock</th>
+									<th scope="col">Mínimo</th>
+									<th scope="col">Cantidad sugerida</th>
+									<th scope="col">Costo unitario</th>
+									<th scope="col">Subtotal</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="fila : ${grupo.filas}">
+									<td>
+										<a th:href="@{'/insumos/' + ${fila.insumo.id}}" th:text="${fila.insumo.nombre}">Insumo</a>
+										<span class="chip chip--rojo" th:if="${fila.stock.compareTo(T(java.math.BigDecimal).ZERO) == 0}">Crítico</span>
+										<span class="chip chip--ambar"
+												th:if="${fila.stock.compareTo(T(java.math.BigDecimal).ZERO) > 0 and fila.ordenEnCursoId == null}">En mínimo</span>
+									</td>
+									<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(fila.stock, fila.insumo)}">0 g</td>
+									<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(fila.minimo, fila.insumo)}">0 g</td>
+									<td class="text-end" th:if="${fila.ordenEnCursoId == null}"
+											th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(fila.cantidad, fila.insumo)}">0 g</td>
+									<td th:unless="${fila.ordenEnCursoId == null}">
+										<span class="chip chip--ambar"
+												th:text="'Ya hay una orden en curso (#' + ${fila.ordenEnCursoId} + ')'">Ya hay una orden en curso</span>
+									</td>
+									<td class="text-end" th:text="${@dinero.costo(fila.costoUnitario)}">-</td>
+									<td class="text-end" th:if="${fila.ordenEnCursoId == null}"
+											th:text="${@dinero.pesos(fila.subtotal)}">$0</td>
+									<td class="text-end" th:unless="${fila.ordenEnCursoId == null}">—</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<footer class="sugerencia-grupo__pie">
+					<span>Total estimado</span>
+					<strong th:text="${@dinero.pesos(grupo.total)}">$0</strong>
+				</footer>
+			</article>
+		</div>
+	</main>
+</body>
+</html>

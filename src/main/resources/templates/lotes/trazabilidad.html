@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Trazabilidad del lote — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<div class="print-header">
+		<strong>BakerStock</strong> — Trazabilidad del lote
+		<div>Fecha: <span th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(hoy)}">01/01/2026</span></div>
+		<div>Usuario: <span sec:authentication="name">usuario</span></div>
+	</div>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-diagram-3" aria-hidden="true"></i>
+					Trazabilidad
+				</span>
+				<h1 class="titulo-pagina">Trazabilidad del lote</h1>
+				<p class="texto-pagina">
+					Historial del lote <strong th:text="${lote.numeroLote}">L-000</strong> desde su recepción
+					hasta su saldo actual, con cada movimiento que lo afectó.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones no-imprimir">
+				<a class="btn btn-outline-secondary" th:href="@{'/insumos/' + ${insumo.id}}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver al insumo
+				</a>
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+					<i class="bi bi-printer" aria-hidden="true"></i>
+					Imprimir
+				</button>
+			</div>
+		</header>
+
+		<section class="panel" aria-labelledby="titulo-ficha-lote">
+			<div class="panel__cabecera">
+				<div>
+					<h2 class="panel__titulo" id="titulo-ficha-lote" th:text="${insumo.nombre}">Insumo</h2>
+					<p class="texto-apagado mb-0" style="font-size: .8rem;">
+						Datos de recepción y saldo del lote.
+					</p>
+				</div>
+				<span class="chip chip--trigo">
+					<i class="bi bi-hash" aria-hidden="true"></i>
+					<span th:text="${lote.numeroLote}">L-000</span>
+				</span>
+			</div>
+			<div class="panel__cuerpo">
+				<dl class="trazabilidad-ficha">
+					<div>
+						<dt>Insumo</dt>
+						<dd th:text="${insumo.nombre}">Insumo</dd>
+					</div>
+					<div>
+						<dt>Número de lote</dt>
+						<dd th:text="${lote.numeroLote}">L-000</dd>
+					</div>
+					<div>
+						<dt>Proveedor</dt>
+						<dd th:text="${proveedorLote != null ? proveedorLote.nombre : '-'}">-</dd>
+					</div>
+					<div>
+						<dt>Fecha de recepción</dt>
+						<dd th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(lote.fechaRecepcion)}">01/01/2026</dd>
+					</div>
+					<div>
+						<dt>Vencimiento</dt>
+						<dd th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(lote.fechaVencimiento)}">01/02/2026</dd>
+					</div>
+					<div>
+						<dt>Cantidad inicial</dt>
+						<dd th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(lote.cantidadInicial, insumo)}">0 g</dd>
+					</div>
+					<div>
+						<dt>Cantidad actual</dt>
+						<dd th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(lote.cantidadActual, insumo)}">0 g</dd>
+					</div>
+					<div>
+						<dt>Costo unitario</dt>
+						<dd th:text="${@dinero.costo(lote.costoUnitario)}">0 COP</dd>
+					</div>
+				</dl>
+			</div>
+		</section>
+
+		<section class="panel" aria-labelledby="titulo-linea-tiempo">
+			<div class="panel__cabecera">
+				<div>
+					<h2 class="panel__titulo" id="titulo-linea-tiempo">Línea de tiempo</h2>
+					<p class="texto-apagado mb-0" style="font-size: .8rem;">
+						El saldo se recalcula después de cada evento y debe cuadrar con la cantidad actual del lote.
+					</p>
+				</div>
+			</div>
+			<div class="panel__cuerpo">
+				<div class="estado-vacio" th:if="${eventos.isEmpty()}">
+					<div th:replace="~{fragmentos/visual :: vacio}"></div>
+					<h3 class="estado-vacio__titulo">No hay movimientos para este lote</h3>
+					<p class="estado-vacio__texto">
+						El lote existe, pero todavía no tiene eventos registrados en el inventario.
+					</p>
+				</div>
+
+				<ol class="linea-tiempo trazabilidad-linea" th:unless="${eventos.isEmpty()}">
+					<li class="trazabilidad-evento" th:each="evento : ${eventos}">
+						<span class="lote__punto" aria-hidden="true"></span>
+						<div class="trazabilidad-evento__cuerpo">
+							<div class="trazabilidad-evento__cabecera">
+								<div>
+									<span class="trazabilidad-evento__fecha"
+											th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(evento.fecha)}">01/01/2026</span>
+									<h3 class="trazabilidad-evento__titulo" th:text="${evento.titulo}">Evento</h3>
+								</div>
+								<span th:class="${evento.claseChip}">
+									<i th:class="${evento.icono}" aria-hidden="true"></i>
+									<span th:text="${evento.titulo}">Evento</span>
+								</span>
+							</div>
+							<p class="trazabilidad-evento__detalle" th:text="${evento.descripcion}">Detalle</p>
+							<div class="trazabilidad-evento__pie">
+								<span class="trazabilidad-evento__cantidad">
+									<span th:text="${evento.signo}">+</span>
+									<span th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(evento.variacion.abs(), insumo)}">0 g</span>
+								</span>
+								<span class="trazabilidad-evento__saldo"
+										th:text="|Saldo: ${T(com.bakerstock.web.FormatoCantidad).conUnidad(evento.saldo, insumo)}|">Saldo: 0 g</span>
+								<a th:if="${evento.enlace != null}" th:href="${evento.enlace}"
+										th:text="${evento.enlaceTexto}">Ver detalle</a>
+							</div>
+						</div>
+					</li>
+				</ol>
+			</div>
+		</section>
+
+		<section class="panel" th:if="${!consumos.isEmpty()}" aria-labelledby="titulo-consumos">
+			<div class="panel__cabecera">
+				<div>
+					<h2 class="panel__titulo" id="titulo-consumos">Producciones que usaron este lote</h2>
+					<p class="texto-apagado mb-0" style="font-size: .8rem;">
+						Consumo agregado por producción y unidades obtenidas con cada receta.
+					</p>
+				</div>
+				<span class="chip chip--rojo">
+					<i class="bi bi-oven" aria-hidden="true"></i>
+					<span th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(totalConsumido, insumo)}">0 g</span>
+				</span>
+			</div>
+			<div class="panel__cuerpo">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave tabla-apilada">
+						<thead>
+							<tr>
+								<th scope="col">Receta</th>
+								<th scope="col">Fecha</th>
+								<th scope="col">Cantidad consumida</th>
+								<th scope="col">Unidades obtenidas</th>
+								<th scope="col">Total consumido</th>
+								<th scope="col">Costo</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="consumo : ${consumos}">
+								<td>
+									<a th:href="${consumo.enlace}" th:text="${consumo.receta}">Receta</a>
+								</td>
+								<td th:text="${consumo.fecha}">01/01/2026</td>
+								<td th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(consumo.cantidadConsumida, insumo)}">0 g</td>
+								<td th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidadProducto(consumo.unidadesObtenidas)}">0 unidades</td>
+								<td th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(totalConsumido, insumo)}">0 g</td>
+								<td th:text="${@dinero.costo(costoConsumido)}">0 COP</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

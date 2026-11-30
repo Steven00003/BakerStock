@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Detalle de receta — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-journal-text" aria-hidden="true"></i>
+					Recetas
+				</span>
+				<h1 class="titulo-pagina" th:text="${receta.nombre}">Receta</h1>
+				<p class="texto-pagina">
+					Rendimiento: <span th:text="${receta.rendimiento.stripTrailingZeros().toPlainString()}">10</span>
+					<span th:text="${receta.unidadRendimiento}">unidades</span>.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" sec:authorize="hasRole('PANADERO')"
+						th:href="@{'/produccion/nueva?recetaId=' + ${receta.id}}">
+					<i class="bi bi-play-circle" aria-hidden="true"></i>
+					Producir
+				</a>
+				<a class="btn btn-outline-secondary" th:href="@{/recetas}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Cantidad</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="ri : ${receta.insumos}">
+								<td th:text="${ri.insumo.nombre}">Insumo</td>
+								<td th:text="${ri.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<dl class="row mt-3" th:if="${ultimaProduccion != null and ultimaProduccion.costoUnitario != null}">
+				<dt class="col-sm-3">Costo por unidad</dt>
+				<dd class="col-sm-9" th:text="${@dinero.costo(ultimaProduccion.costoUnitario)}">0</dd>
+			</dl>
+
+			<dl class="row mt-3" th:if="${receta.producto != null}">
+				<dt class="col-sm-3">Producto terminado</dt>
+				<dd class="col-sm-9" th:text="${receta.producto.nombre}">Producto</dd>
+				<dt class="col-sm-3">Stock</dt>
+				<dd class="col-sm-9" th:text="${receta.producto.stock.stripTrailingZeros().toPlainString()}">0</dd>
+				<dt class="col-sm-3">Precio de venta</dt>
+				<dd class="col-sm-9" th:text="${@dinero.pesos(receta.producto.precioVenta)}">0</dd>
+			</dl>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head(#{error.500.titulo} + ' — BakerStock')}"></head>
+<body>
+	<main class="pagina-error">
+		<div class="error-panel">
+			<div th:replace="~{fragmentos/visual :: errorArte('500')}"></div>
+			<div class="error-codigo">500</div>
+			<h1 class="error-titulo" th:text="#{error.500.titulo}">El horno se apagó un momento</h1>
+			<p class="error-texto" th:text="#{error.500.texto}">
+				Ocurrió un error inesperado en el servidor. Ningún dato se guardó a medias; vuelve al inicio e inténtalo de nuevo.
+			</p>
+			<div class="error-acciones">
+				<a class="btn btn-primary btn-brillo" th:href="@{/}">
+					<i class="bi bi-house-door" aria-hidden="true"></i>
+					<span th:text="#{error.volver.inicio}">Volver al inicio</span>
+				</a>
+				<a class="btn btn-outline-secondary" th:href="@{/login}">
+					<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+					Iniciar sesión
+				</a>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

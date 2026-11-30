@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+
+<!-- Marca con pan dibujado a mano. -->
+<a th:fragment="marca" class="marca" th:href="@{/}" aria-label="BakerStock, ir al inicio">
+	<span class="marca__icono" aria-hidden="true">
+		<svg viewBox="0 0 48 48" role="img" focusable="false">
+			<path d="M7 29.5C7 19.8 14.4 12 23.8 12S40.6 19.8 40.6 29.5c0 4.4-3.4 8-7.6 8H14.6c-4.2 0-7.6-3.6-7.6-8Z"
+					fill="var(--trigo)" />
+			<path d="M14.5 24.5c1.8-4.2 5.1-6.4 9.2-6.4 4.1 0 7.4 2.2 9.2 6.4"
+					fill="none" stroke="var(--marron)" stroke-width="2.4" stroke-linecap="round" />
+			<path d="M18 30.5h12" stroke="var(--caramelo)" stroke-width="2.4" stroke-linecap="round" />
+			<circle cx="19" cy="35" r="1.2" fill="var(--marron)" />
+			<circle cx="24" cy="35" r="1.2" fill="var(--marron)" />
+			<circle cx="29" cy="35" r="1.2" fill="var(--marron)" />
+		</svg>
+	</span>
+	<span class="marca__texto">Baker<span>Stock</span></span>
+</a>
+
+<!-- Ilustración principal del hero: pan, espigas y vapor. -->
+<svg th:fragment="panHeroe" class="arte-pan" viewBox="0 0 560 560" role="img"
+		aria-labelledby="tituloPanHeroe" focusable="false">
+	<title id="tituloPanHeroe">Pan artesanal recién horneado entre espigas de trigo</title>
+	<defs>
+		<radialGradient id="brilloHeroe" cx="50%" cy="45%" r="62%">
+			<stop offset="0%" stop-color="#FFE7B8" stop-opacity=".95" />
+			<stop offset="68%" stop-color="#F2B33D" stop-opacity=".2" />
+			<stop offset="100%" stop-color="#FFF8EC" stop-opacity="0" />
+		</radialGradient>
+		<linearGradient id="panHeroeGrad" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0%" stop-color="#F8C968" />
+			<stop offset="52%" stop-color="#D9973F" />
+			<stop offset="100%" stop-color="#A9602B" />
+		</linearGradient>
+		<radialGradient id="sombraPan" cx="50%" cy="50%" r="50%">
+			<stop offset="0%" stop-color="#6B3E1F" stop-opacity=".3" />
+			<stop offset="100%" stop-color="#6B3E1F" stop-opacity="0" />
+		</radialGradient>
+	</defs>
+
+	<circle cx="280" cy="300" r="240" fill="url(#brilloHeroe)" />
+
+	<!-- Espigas laterales -->
+	<g stroke="#B9782E" stroke-width="4" fill="none" stroke-linecap="round">
+		<path d="M86 442c8-62 22-118 48-168" />
+		<path d="M474 442c-8-62-22-118-48-168" />
+	</g>
+	<g fill="#C98A3B">
+		<ellipse cx="122" cy="286" rx="9" ry="21" transform="rotate(-28 122 286)" />
+		<ellipse cx="104" cy="316" rx="9" ry="21" transform="rotate(-38 104 316)" />
+		<ellipse cx="90" cy="350" rx="9" ry="21" transform="rotate(-48 90 350)" />
+		<ellipse cx="146" cy="264" rx="9" ry="21" transform="rotate(-18 146 264)" />
+		<ellipse cx="438" cy="286" rx="9" ry="21" transform="rotate(28 438 286)" />
+		<ellipse cx="456" cy="316" rx="9" ry="21" transform="rotate(38 456 316)" />
+		<ellipse cx="470" cy="350" rx="9" ry="21" transform="rotate(48 470 350)" />
+		<ellipse cx="414" cy="264" rx="9" ry="21" transform="rotate(18 414 264)" />
+	</g>
+
+	<!-- Vapor que sube (animado con CSS) -->
+	<g class="vapor-grupo" fill="none" stroke="#FFF8EC" stroke-width="9"
+			stroke-linecap="round" opacity=".85">
+		<path class="vapor vapor-1" d="M214 166c-26-30 20-50-4-84" />
+		<path class="vapor vapor-2" d="M280 150c-28-32 24-54-2-92" />
+		<path class="vapor vapor-3" d="M346 166c-26-30 20-50-4-84" />
+	</g>
+
+	<!-- Sombra y pan -->
+	<ellipse cx="280" cy="474" rx="156" ry="22" fill="url(#sombraPan)" />
+	<path d="M116 332c0-94 74-170 164-170s164 76 164 170c0 39-31 70-70 70H186c-39 0-70-31-70-70Z"
+			fill="url(#panHeroeGrad)" />
+	<path d="M152 292c30-64 78-96 128-96s98 32 128 96" fill="none"
+			stroke="#6B3E1F" stroke-opacity=".26" stroke-width="8" stroke-linecap="round" />
+	<path d="M204 236c-10 56-12 112-6 160M280 214c-8 62-8 126 0 184M356 236c10 56 12 112 6 160"
+			fill="none" stroke="#8A4E23" stroke-opacity=".42" stroke-width="7" stroke-linecap="round" />
+	<g fill="#5A3218" opacity=".5">
+		<ellipse cx="204" cy="356" rx="4" ry="7" transform="rotate(28 204 356)" />
+		<ellipse cx="238" cy="386" rx="4" ry="7" transform="rotate(-18 238 386)" />
+		<ellipse cx="320" cy="378" rx="4" ry="7" transform="rotate(16 320 378)" />
+		<ellipse cx="354" cy="350" rx="4" ry="7" transform="rotate(-26 354 350)" />
+	</g>
+</svg>
+
+<!-- Espiga suelta para detalles y separadores. -->
+<svg th:fragment="espiga" class="arte-espiga" viewBox="0 0 120 240" aria-hidden="true" focusable="false">
+	<path d="M60 232V64" fill="none" stroke="var(--caramelo)" stroke-width="4" stroke-linecap="round" />
+	<g fill="var(--trigo)">
+		<ellipse cx="44" cy="88" rx="11" ry="24" transform="rotate(35 44 88)" />
+		<ellipse cx="76" cy="112" rx="11" ry="24" transform="rotate(-35 76 112)" />
+		<ellipse cx="42" cy="132" rx="11" ry="24" transform="rotate(35 42 132)" />
+		<ellipse cx="78" cy="156" rx="11" ry="24" transform="rotate(-35 78 156)" />
+		<ellipse cx="44" cy="174" rx="11" ry="24" transform="rotate(35 44 174)" />
+		<ellipse cx="72" cy="196" rx="10" ry="22" transform="rotate(-35 72 196)" />
+	</g>
+</svg>
+
+<!-- Estado vacío: canasta de pan sin nada dentro. -->
+<svg th:fragment="vacio" class="arte-vacio" viewBox="0 0 260 200" aria-hidden="true" focusable="false">
+	<ellipse cx="130" cy="176" rx="92" ry="11" fill="var(--marron)" opacity=".13" />
+	<path d="M54 92h152l-16 68H70L54 92Z" fill="var(--crema-suave, #FDF1DE)"
+			stroke="var(--caramelo)" stroke-width="5" stroke-linejoin="round" />
+	<path d="M78 92c0-32 23-58 52-58s52 26 52 58" fill="none"
+			stroke="var(--marron)" stroke-width="5" stroke-linecap="round" />
+	<path d="M100 84c10-10 22-10 32 0" fill="none" stroke="var(--marron)"
+			stroke-width="4" stroke-linecap="round" />
+	<path d="M130 34V6" stroke="var(--caramelo)" stroke-width="4" stroke-linecap="round" />
+	<g fill="var(--trigo)">
+		<ellipse cx="118" cy="24" rx="6" ry="13" transform="rotate(32 118 24)" />
+		<ellipse cx="142" cy="24" rx="6" ry="13" transform="rotate(-32 142 24)" />
+		<ellipse cx="118" cy="48" rx="6" ry="13" transform="rotate(32 118 48)" />
+		<ellipse cx="142" cy="48" rx="6" ry="13" transform="rotate(-32 142 48)" />
+	</g>
+	<path d="M78 128h104" stroke="var(--caramelo)" stroke-width="3"
+			stroke-dasharray="4 8" opacity=".6" />
+</svg>
+
+<!-- Ilustración para errores: horno cerrado (403) o canasta vacía (404). -->
+<svg th:fragment="errorArte(tipo)" class="arte-error" viewBox="0 0 260 220" role="img" focusable="false">
+	<title th:text="${tipo == '403' ? 'Horno cerrado con candado' : 'Canasta de pan vacía'}">Ilustración del error</title>
+	<ellipse cx="130" cy="196" rx="96" ry="12" fill="var(--marron)" opacity=".13" />
+
+	<g th:if="${tipo == '403'}">
+		<rect x="40" y="54" width="180" height="132" rx="26" fill="var(--crema-suave, #FDF1DE)"
+				stroke="var(--caramelo)" stroke-width="5" />
+		<rect x="58" y="72" width="144" height="86" rx="16" fill="var(--marron-oscuro)" opacity=".92" />
+		<path d="M78 128c0-26 20-46 52-46s52 20 52 46" fill="none"
+				stroke="var(--trigo)" stroke-width="6" stroke-linecap="round" opacity=".45" />
+		<rect x="100" y="118" width="60" height="46" rx="9" fill="var(--trigo)" />
+		<path d="M112 118v-9a18 18 0 0 1 36 0v9" fill="none" stroke="var(--marron)"
+				stroke-width="6" stroke-linecap="round" />
+		<circle cx="130" cy="139" r="4.5" fill="var(--marron)" />
+		<path d="M130 143v8" stroke="var(--marron)" stroke-width="4" stroke-linecap="round" />
+		<path d="M66 166h128" stroke="var(--caramelo)" stroke-width="4" stroke-linecap="round" opacity=".5" />
+	</g>
+
+	<g th:if="${tipo == '404'}">
+		<path d="M54 92h152l-16 68H70L54 92Z" fill="var(--crema-suave, #FDF1DE)"
+				stroke="var(--caramelo)" stroke-width="5" stroke-linejoin="round" />
+		<path d="M78 92c0-32 23-58 52-58s52 26 52 58" fill="none"
+				stroke="var(--marron)" stroke-width="5" stroke-linecap="round" />
+		<path d="M100 84c10-10 22-10 32 0" fill="none" stroke="var(--marron)"
+				stroke-width="4" stroke-linecap="round" />
+		<text x="130" y="148" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+				font-size="46" font-weight="700" fill="var(--marron)">?</text>
+		<path d="M78 128h104" stroke="var(--caramelo)" stroke-width="3"
+				stroke-dasharray="4 8" opacity=".6" />
+	</g>
+</svg>
+
+</body>
+</html>

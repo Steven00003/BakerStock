@@ -88,6 +88,50 @@
 
 Si el 15 se ve apretado, las tarjetas S1-14 y S1-15 (HU-07 y HU-08) son las primeras candidatas a pasar al Sprint 2: se decide con el PO en la Review, nunca a mitad del sprint sin pasar por el Product Backlog.
 
+## Sprint 2 — Inventario, producción y ajustes (completado en local)
+
+**Estado:** completado en local, sin commit ni push. **Puntos del sprint:** 13 (según el documento del docente, tabla de sprints).
+
+| HU / REQ | Nombre | Rol | Puntos por HU | Hace / Valida | Prueba asociada | Estado |
+|---|---|---|---:|---|---|---|
+| HU-09 / REQ-BAK-002 | Órdenes de compra | COMPRADOR | Por confirmar por HU | David / Ana | `OrdenCompraRegistroTest` | Completado |
+| HU-10 / REQ-BAK-002 | Recepción de compra | ALMACENISTA | Por confirmar por HU | David / Ana | `RecepcionCompraTest` | Completado |
+| HU-11 / REQ-BAK-003 | Recetas | PANADERO | Por confirmar por HU | Ana / David | `RecetaRegistroTest` | Completado |
+| HU-12 / REQ-BAK-003, 004, 005 | Producción con descuento FEFO | PANADERO | Por confirmar por HU | David / Ana | `ProduccionTest` | Completado |
+| HU-13 / REQ-BAK-009 | Kardex por insumo | ADMINISTRADOR, ALMACENISTA | Por confirmar por HU | Ana / David | `InsumoKardexTest` | Completado |
+| HU-14 / REQ-BAK-012 | Conteo físico y ajuste | ALMACENISTA | Por confirmar por HU | Ana / David | `ConteoFisicoTest` | Completado |
+| HU-14 / REQ-BAK-013 | Retiro de lotes vencidos | ALMACENISTA | Por confirmar por HU | Ana / David | `RetiroLoteVencidoTest` | Completado |
+
+El documento del docente define 13 puntos para el Sprint 2 en total, pero no desglosa los puntos por HU. El reparto de personas (tabla del documento) es: Ana (Developer) 14 h y David (Developer) 12 h en el Sprint 2.
+
+## Sprint 3 — Ventas, alertas y costos (completado en local)
+
+**Estado:** completado en local, sin commit ni push. **Puntos del sprint:** 11 (según el documento del docente, tabla de sprints).
+
+| HU / REQ | Nombre | Rol | Puntos por HU | Hace / Valida | Prueba asociada | Estado |
+|---|---|---|---:|---|---|---|
+| HU-15 / REQ-BAK-010 | Productos y ventas | CAJERO, ADMINISTRADOR, PANADERO | Por confirmar por HU | David / Ana | `ProductoPrecioTest`, `VentaRegistroTest` | Completado |
+| HU-16 / REQ-BAK-006, 007 | Alertas por rol | Todos los roles | Por confirmar por HU | Ana / David | `AlertasTest` | Completado |
+| HU-17 / REQ-BAK-011 | Costo de producción | ADMINISTRADOR, PANADERO | Por confirmar por HU | David / Ana | `CostoProduccionTest` | Completado |
+| CR-001 / REQ-BAK-014, RN-08 | Descuentos con autorización | CAJERO, ADMINISTRADOR | Por confirmar por HU | Ana / David | `VentaDescuentoTest` | Completado |
+
+## Mejoras (extras) — sin puntos de sprint
+
+Estas mejoras son opcionales y no alteran los 37 puntos de los Sprints 1 a 3.
+
+| ID | Nombre | Rol | Puntos | Prueba asociada | Estado |
+|---|---|---|---:|---|---|
+| MEJ-01 / REQ-BAK-M01 | Visor de auditoría | ADMINISTRADOR | Extra (sin puntos) | `AuditoriaVisorTest` | Completado |
+| MEJ-02 / REQ-BAK-M02 | Administración de usuarios | ADMINISTRADOR | Extra (sin puntos) | Por definir | Pendiente |
+| MEJ-03 / REQ-BAK-M03 | Dashboard por rol | Todos los roles | Extra (sin puntos) | Por definir | Pendiente |
+| MEJ-04 / REQ-BAK-M04 | Exportaciones e inventario valorizado | ADMINISTRADOR, ALMACENISTA | Extra (sin puntos) | Por definir | Pendiente |
+| MEJ-05 / REQ-BAK-M05 | Navegación lateral agrupada | Todos los roles | Extra (sin puntos) | `MenuLateralTest` | Completado |
+| MEJ-06 / REQ-BAK-M06 | Compra sugerida | COMPRADOR, ADMINISTRADOR | Extra (sin puntos) | `CompraSugeridaTest` | Implementada y probada — pendiente de aprobación del PO |
+| MEJ-07 / REQ-BAK-M07 | Cobertura de stock y pérdidas por vencimiento | ADMINISTRADOR, COMPRADOR, ALMACENISTA, PANADERO | Extra (sin puntos) | `CoberturaStockTest`, `PerdidasVencimientoTest` | Implementada y probada — pendiente de aprobación del PO |
+| MEJ-08 / REQ-BAK-M08 | Trazabilidad de lote | ADMINISTRADOR, ALMACENISTA | Extra (sin puntos) | `TrazabilidadLoteTest` | Implementada y probada — pendiente de aprobación del PO |
+| MEJ-09 / REQ-BAK-M09 | Calendario de vencimientos | ADMINISTRADOR, ALMACENISTA, COMPRADOR | Extra (sin puntos) | `CalendarioVencimientosTest` | Implementada y probada — pendiente de aprobación del PO |
+| MEJ-10 / REQ-BAK-M10 | Pulido de interacción | Todos los roles autenticados | Extra (sin puntos) | `PulidoInteraccionTest`, `TicketVentaTest`, `BusquedaRapidaTest` | Implementada y probada — pendiente de aprobación del PO |
+
 ## Puertas SDD del Sprint 1
 
 | Puerta | Revisa | Quién aprueba | Duración |
@@ -96,3 +140,32 @@ Si el 15 se ve apretado, las tarjetas S1-14 y S1-15 (HU-07 y HU-08) son las prim
 | 1 | Especificación v1.0 y decisiones D-01…D-08 | Product Owner | 45 min |
 | 2 | Plan técnico y ADR | Ana y David (ADR-004 con el PO) | 30 min |
 | 3 | Tareas y trazabilidad | Ana y David | 20 min |
+
+## CR-002 — Delta de la validación cruzada (solo documentación)
+
+**Estado:** propuesta; **Aprobación del PO: [pendiente de registrar fecha y evidencia]**. No se implementa código hasta cerrar la Puerta del delta. Detalle en `docs/cambios/CR-002-delta.md`.
+
+| ID | Tarea | REQ | Depende de | Hace / Valida | Estado real |
+|---|---|---|---|---|---|
+| CR-002-T1 | Análisis de impacto, delta de spec y Puerta del delta | Todos | Validación de Ana (2026-11-28) | David / Ana | Completada como documentación; aprobación pendiente |
+| CR-002-T2 | Dinero en pesos enteros: precio entero > 0, total de venta redondeado HALF_UP y formato `$2.000` | REQ-BAK-M11 | T1 | David / Ana | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T3 | Autorización de órdenes de compra: estados, umbral, decisión, motivo y recepción solo de autorizadas | REQ-BAK-M12 | T1 | Ana / David | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T4 | Productos vendibles: no disponibles sin precio, alerta del Administrador y aviso en producción | REQ-BAK-M13 | T1 | David / Ana | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T5 | Detalle de conteo y causas nuevas sin VENCIMIENTO | REQ-BAK-M14 | T1 | Ana / David | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T6 | Mensajes de error específicos, espaciado consistente y sección de menú con una sola opción como enlace | REQ-BAK-M15 | T1 | David / Ana | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T7 | Pruebas de los criterios AC-M11…AC-M15 y actualización de pruebas existentes | Todos | T2, T3, T4, T5, T6 | Ana / David | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+| CR-002-T8 | Actualizar trazabilidad, manuales y bitácora con el resultado | Todos | T7 | David / Ana | Implementado y probado — pendiente de aprobación del PO (Puerta del delta) |
+
+### Orden sugerido de implementación
+
+1. T2 (dinero) porque toca productos, ventas y varias vistas.
+2. T3 (compras) porque cambia el ciclo de vida de la orden y la recepción.
+3. T4 (productos sin precio), que depende de T2.
+4. T5 (conteos) y T6 (mensajes/menú), que son más transversales.
+5. T7 y T8 al final, con la suite completa en verde.
+
+### Criterio de cierre
+
+- Cada AC-M11.x a AC-M15.x tiene prueba automatizada.
+- No se muestran códigos internos al usuario.
+- La suite completa sigue en verde y la Puerta del delta queda aprobada con fecha y evidencia.

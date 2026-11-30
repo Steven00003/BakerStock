@@ -6,15 +6,15 @@ import jakarta.validation.constraints.NotBlank;
 @ContactoRequerido
 public class ProveedorForm {
 
-	@NotBlank(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.proveedor.nombre.obligatorio}")
 	private String nombre;
 
-	@NotBlank(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.proveedor.nit.obligatorio}")
 	private String nit;
 
 	private String telefono;
 
-	@Email(message = "DATO_INVALIDO")
+	@Email(message = "{validacion.proveedor.correo.invalido}")
 	private String correo;
 
 	private String direccion;

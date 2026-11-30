@@ -118,7 +118,7 @@ class ProveedorRegistroTest {
 						.param("correo", "")
 						.param("direccion", ""))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_DUPLICADO")));
+				.andExpect(content().string(containsString("Ya existe un proveedor con el NIT")));
 
 		assertThat(proveedores.count()).isEqualTo(antes);
 	}
@@ -136,7 +136,7 @@ class ProveedorRegistroTest {
 						.param("correo", "")
 						.param("direccion", "Calle 1"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_INVALIDO")));
+				.andExpect(content().string(containsString("Agrega un teléfono o un correo de contacto")));
 
 		assertThat(proveedores.count()).isEqualTo(antes);
 	}

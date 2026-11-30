@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Nuevo conteo físico — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-clipboard-check" aria-hidden="true"></i>
+					Inventario
+				</span>
+				<h1 class="titulo-pagina">Nuevo conteo físico</h1>
+				<p class="texto-pagina">
+					Cuenta el insumo y registra la diferencia contra el sistema.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/inventario/conteos}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<form th:action="@{/inventario/conteos/nuevo}" th:object="${formulario}" method="post" class="formulario" novalidate>
+				<div class="mensaje-validacion visible" role="alert" th:if="${#fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.globalErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+				<div class="mensaje-validacion visible" role="alert"
+						th:if="${#fields.hasAnyErrors() and not #fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.allErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<select class="form-select" id="insumoId" th:field="*{insumoId}" required
+								th:classappend="${#fields.hasErrors('insumoId')} ? 'is-invalid'">
+							<option value="">Selecciona un insumo</option>
+							<option th:each="i : ${insumos}" th:value="${i.id}"
+									th:text="${i.nombre}" th:attr="data-stock=${i.stockTotal()}"></option>
+						</select>
+						<label for="insumoId">Insumo</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('insumoId')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('insumoId')}" th:errors="*{insumoId}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<input type="number" step="0.001" min="0" class="form-control" id="cantidadContada"
+								th:field="*{cantidadContada}" required
+								th:classappend="${#fields.hasErrors('cantidadContada')} ? 'is-invalid'">
+						<label for="cantidadContada">Cantidad contada</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('cantidadContada')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('cantidadContada')}" th:errors="*{cantidadContada}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<select class="form-select" id="causa" th:field="*{causa}">
+							<option value="">Sin diferencia</option>
+							<option value="MERMA">Merma</option>
+							<option value="ERROR_DE_CONTEO">Error de conteo</option>
+							<option value="DANO">Daño</option>
+							<option value="OTRA">Otra</option>
+						</select>
+						<label for="causa">Causa</label>
+					</div>
+					<div class="campo__ayuda">Obligatoria solo cuando hay diferencia.</div>
+					<div class="campo__ayuda">
+						<span th:text="#{aviso.conteo.vencidos}">Los lotes vencidos se retiran en Lotes vencidos</span>
+						<a th:href="@{/lotes/vencidos}">Ir a Lotes vencidos</a>
+					</div>
+				</div>
+
+				<div class="campo__ayuda" id="vista-diferencia">Diferencia = Contado menos stock del sistema. Selecciona un insumo.</div>
+
+				<div class="botones-formulario">
+					<button type="submit" class="btn btn-primary btn-lg btn-brillo">
+						<i class="bi bi-check2-circle" aria-hidden="true"></i>
+						Registrar conteo
+					</button>
+					<a class="btn btn-outline-secondary" th:href="@{/inventario/conteos}">Cancelar</a>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<script>
+		(function () {
+			const select = document.getElementById('insumoId');
+			const cantidad = document.getElementById('cantidadContada');
+			const vista = document.getElementById('vista-diferencia');
+			function actualizar() {
+				const option = select.options[select.selectedIndex];
+				const stock = option && option.dataset.stock ? parseFloat(option.dataset.stock) : 0;
+				const contada = parseFloat(cantidad.value || '0');
+				const diferencia = contada - stock;
+				vista.textContent = 'Diferencia = Contado menos stock del sistema: ' + diferencia.toFixed(3);
+			}
+			select.addEventListener('change', actualizar);
+			cantidad.addEventListener('input', actualizar);
+			actualizar();
+		})();
+	</script>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

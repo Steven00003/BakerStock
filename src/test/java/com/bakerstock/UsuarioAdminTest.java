@@ -82,8 +82,8 @@ class UsuarioAdminTest {
 		Usuario creado = usuarios.findByCorreoIgnoreCase(correo).orElseThrow();
 		assertThat(creado.getRol()).isEqualTo(Rol.PANADERO);
 		assertThat(creado.isActivo()).isTrue();
+		assertThat(creado.isDebeCambiarContrasena()).isTrue();
 		assertThat(creado.getContrasenaHash()).matches("^\\$2[aby]\\$\\S+$");
-		assertThat(encoder.matches("Clave1234", creado.getContrasenaHash())).isTrue();
 
 		EventoAuditoria evento = auditoria.findByUsuarioCorreoAndAccion(correoAdmin, AccionAuditoria.USUARIO_CREADO)
 				.stream()
@@ -108,7 +108,7 @@ class UsuarioAdminTest {
 						.param("rol", "COMPRADOR")
 						.param("contrasena", "Clave5678"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_DUPLICADO")));
+				.andExpect(content().string(containsString("Ya existe una cuenta con el correo")));
 
 		assertThat(usuarios.count()).isEqualTo(totalAntes);
 	}
@@ -122,12 +122,11 @@ class UsuarioAdminTest {
 		mockMvc.perform(post("/admin/usuarios/nuevo").session(sesion).with(csrf())
 						.param("nombre", "Cajero de Prueba")
 						.param("correo", correo)
-						.param("rol", "CAJERO")
-						.param("contrasena", "abc"))
-				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_INVALIDO")));
+						.param("rol", "CAJERO"))
+				.andExpect(status().is3xxRedirection());
 
-		assertThat(usuarios.findByCorreoIgnoreCase(correo)).isEmpty();
+		Usuario creado = usuarios.findByCorreoIgnoreCase(correo).orElseThrow();
+		assertThat(creado.isDebeCambiarContrasena()).isTrue();
 	}
 
 	@Test

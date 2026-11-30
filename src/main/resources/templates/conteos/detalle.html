@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Detalle del conteo — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-clipboard-check" aria-hidden="true"></i>
+					Conteo físico
+				</span>
+				<h1 class="titulo-pagina" th:text="${conteo.insumo.nombre}">Insumo</h1>
+				<p class="texto-pagina" th:text="${'Registrado el ' + T(com.bakerstock.web.FormatoCantidad).fecha(conteo.fecha) + ' por ' + conteo.usuario.correo}">Registrado</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/inventario/conteos}">Volver</a>
+			</div>
+		</header>
+
+		<div class="panel-formulario">
+			<dl class="detalle-lista">
+				<dt>Insumo</dt>
+				<dd th:text="${conteo.insumo.nombre}">Insumo</dd>
+				<dt>Fecha</dt>
+				<dd th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(conteo.fecha)}">01/01/2026</dd>
+				<dt>Usuario</dt>
+				<dd th:text="${conteo.usuario.correo}">correo</dd>
+				<dt>Stock del sistema</dt>
+				<dd th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(conteo.cantidadSistema, conteo.insumo)}">0 g</dd>
+				<dt>Cantidad contada</dt>
+				<dd th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(conteo.cantidadContada, conteo.insumo)}">0 g</dd>
+				<dt>Diferencia</dt>
+				<dd>
+					<span class="chip chip--verde" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) == 0}">Sin diferencia</span>
+					<span class="chip chip--ambar" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) > 0}">Sobrante</span>
+					<span class="chip chip--rojo" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) < 0}">Faltante</span>
+					<span th:text="${(conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? '+' : '') + T(com.bakerstock.web.FormatoCantidad).numero(conteo.diferencia) + ' ' + T(com.bakerstock.web.FormatoCantidad).unidad(conteo.insumo, conteo.diferencia)}">0 g</span>
+				</dd>
+				<th:block th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) != 0}">
+					<dt>Causa</dt>
+					<dd th:text="${conteo.causa != null ? conteo.causa : '-'}">-</dd>
+				</th:block>
+			</dl>
+		</div>
+
+		<section class="panel-tabla">
+			<h2 class="panel__titulo">Movimientos de ajuste</h2>
+			<div class="estado-vacio" th:if="${movimientos.isEmpty()}">
+				<p>No hay movimientos de ajuste para este conteo.</p>
+			</div>
+			<div class="tabla-envoltura" th:unless="${movimientos.isEmpty()}">
+				<table class="tabla-suave">
+					<thead>
+						<tr>
+							<th scope="col">Tipo</th>
+							<th scope="col">Lote</th>
+							<th scope="col" class="text-end">Cantidad</th>
+							<th scope="col" class="text-end">Saldo</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="movimiento : ${movimientos}">
+							<td>Ajuste</td>
+							<td th:text="${movimiento.lote != null ? movimiento.lote.numeroLote : '-'}">L-000</td>
+							<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(movimiento.cantidad, conteo.insumo)}">0 g</td>
+							<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(movimiento.saldoResultante, conteo.insumo)}">0 g</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

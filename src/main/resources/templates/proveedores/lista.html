@@ -1,55 +1,138 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Proveedores — BakerStock</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Proveedores — BakerStock')}"></head>
+<body class="pagina-app">
 	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
-	<div class="container mt-4">
-		<div class="d-flex justify-content-between align-items-center mb-3">
-			<h1 class="h4 mb-0">Proveedores</h1>
-			<a class="btn btn-primary btn-sm" th:href="@{/proveedores/nuevo}"
-					sec:authorize="hasRole('COMPRADOR')">Registrar proveedor</a>
-		</div>
 
-		<div class="alert alert-success" th:if="${param.creado}">
-			Proveedor registrado.
-		</div>
-
-		<div class="alert alert-info" th:if="${proveedores.isEmpty()}">
-			No hay proveedores registrados
-		</div>
-
-		<div class="card shadow-sm" th:unless="${proveedores.isEmpty()}">
-			<table class="table table-striped align-middle mb-0">
-				<thead>
-					<tr>
-						<th>Nombre</th>
-						<th>NIT</th>
-						<th>Teléfono</th>
-						<th>Correo</th>
-						<th>Dirección</th>
-						<th>Estado</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="proveedor : ${proveedores}">
-						<td th:text="${proveedor.nombre}"></td>
-						<td th:text="${proveedor.nit}"></td>
-						<td th:text="${proveedor.telefono}"></td>
-						<td th:text="${proveedor.correo}"></td>
-						<td th:text="${proveedor.direccion}"></td>
-						<td>
-							<span class="badge bg-success" th:if="${proveedor.activo}">Activo</span>
-							<span class="badge bg-secondary" th:unless="${proveedor.activo}">Inactivo</span>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
+	<div class="zona-toasts" aria-live="polite" aria-atomic="true">
+		<th:block th:if="${param.creado}">
+			<div th:replace="~{fragmentos/comunes :: toast('exito', 'Proveedor registrado.')}"></div>
+		</th:block>
 	</div>
+
+	<main class="contenedor pagina-app__contenido" data-zona-filtrable>
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-truck" aria-hidden="true"></i>
+					La red del obrador
+				</span>
+				<h1 class="titulo-pagina">Proveedores</h1>
+				<p class="texto-pagina">
+					Contactos, NIT y datos de quienes mantienen la despensa surtida.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" th:href="@{/proveedores/nuevo}"
+						sec:authorize="hasRole('COMPRADOR')">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Registrar proveedor
+				</a>
+			</div>
+		</header>
+
+		<div class="buscador" role="search">
+			<div class="buscador__campo">
+				<i class="bi bi-search" aria-hidden="true"></i>
+				<label class="solo-lectores" for="buscar-proveedor">Buscar proveedor</label>
+				<input type="search" class="form-control" id="buscar-proveedor"
+						placeholder="Buscar por nombre, NIT o contacto…" data-buscador autocomplete="off">
+			</div>
+			<span class="buscador__contador" data-contador-resultados
+					th:text="${proveedores.size()} + ' proveedores'">0 proveedores</span>
+		</div>
+
+		<div class="estado-vacio" th:if="${proveedores.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay proveedores registrados</h2>
+			<p class="estado-vacio__texto">
+				Cuando registres el primero, aquí verás sus datos de contacto y podrás
+				mantenerlos al día.
+			</p>
+			<div class="estado-vacio__acciones" sec:authorize="hasRole('COMPRADOR')">
+				<a class="btn btn-primary" th:href="@{/proveedores/nuevo}">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Registrar proveedor
+				</a>
+			</div>
+		</div>
+
+		<div class="panel-tabla" th:unless="${proveedores.isEmpty()}" data-panel-tabla>
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada" data-tabla-filtrable>
+					<caption class="solo-lectores">
+						Listado de proveedores con NIT, contacto, dirección, estado y acciones.
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">Proveedor</th>
+							<th scope="col">Contacto</th>
+							<th scope="col">Dirección</th>
+							<th scope="col">Estado</th>
+							<th scope="col" class="text-end">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="proveedor : ${proveedores}" data-filtrable
+								th:attr="data-texto=${proveedor.nombre + ' ' + proveedor.nit + ' ' + (proveedor.telefono != null ? proveedor.telefono : '') + ' ' + (proveedor.correo != null ? proveedor.correo : '') + ' ' + (proveedor.direccion != null ? proveedor.direccion : '')}">
+							<td data-etiqueta="Proveedor">
+								<div class="celda-principal">
+									<span class="celda-principal__titulo" th:text="${proveedor.nombre}">Proveedor</span>
+									<span class="celda-principal__meta">
+										NIT <span th:text="${proveedor.nit}">000</span>
+									</span>
+								</div>
+							</td>
+							<td data-etiqueta="Contacto">
+								<div class="celda-principal">
+									<span th:text="${proveedor.telefono != null ? proveedor.telefono : 'Sin teléfono'}">
+										Sin teléfono
+									</span>
+									<span class="celda-principal__meta"
+											th:text="${proveedor.correo != null ? proveedor.correo : 'Sin correo'}">
+										Sin correo
+									</span>
+								</div>
+							</td>
+							<td data-etiqueta="Dirección"
+									th:text="${proveedor.direccion != null ? proveedor.direccion : 'Sin dirección'}">
+								Sin dirección
+							</td>
+							<td data-etiqueta="Estado">
+								<span class="chip chip--verde" th:if="${proveedor.activo}">
+									<i class="bi bi-check-circle" aria-hidden="true"></i>
+									Activo
+								</span>
+								<span class="chip chip--neutro" th:unless="${proveedor.activo}">
+									<i class="bi bi-pause-circle" aria-hidden="true"></i>
+									Inactivo
+								</span>
+							</td>
+							<td data-etiqueta="Acciones">
+								<div class="acciones-tabla">
+									<a class="btn-accion" th:href="@{'/proveedores/' + ${proveedor.id} + '/editar'}"
+											sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+										<i class="bi bi-pencil" aria-hidden="true"></i>
+										Editar
+									</a>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="estado-vacio" data-sin-resultados hidden>
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay proveedores que coincidan</h2>
+			<p class="estado-vacio__texto">
+				Prueba con otro nombre, NIT o dato de contacto.
+			</p>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
 </body>
 </html>

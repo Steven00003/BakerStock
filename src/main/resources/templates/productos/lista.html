@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Productos terminados — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-box" aria-hidden="true"></i>
+					Producto terminado
+				</span>
+				<h1 class="titulo-pagina">Productos terminados</h1>
+				<p class="texto-pagina">
+					Stock y precio de venta de los productos elaborados.
+				</p>
+			</div>
+		</header>
+
+		<div class="estado-vacio" th:if="${productos.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay productos registrados</h2>
+			<p class="texto-pagina">Cuando se registre una receta, aparecerá su producto aquí.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${productos.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Producto</th>
+							<th scope="col">Stock</th>
+							<th scope="col">Precio de venta</th>
+							<th scope="col" sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')">Costo por unidad</th>
+							<th scope="col" sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')">Margen</th>
+							<th scope="col" class="text-end" sec:authorize="hasRole('ADMINISTRADOR')">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="producto : ${productos}">
+							<td th:text="${producto.nombre}">Producto</td>
+							<td>
+								<span class="chip chip--rojo" th:if="${producto.stock.compareTo(T(java.math.BigDecimal).ZERO) <= 0}">
+									<i class="bi bi-x-circle" aria-hidden="true"></i>
+									Sin stock
+								</span>
+								<span class="chip chip--ambar" th:if="${producto.stock.compareTo(T(java.math.BigDecimal).ZERO) > 0 and producto.stock.compareTo(new java.math.BigDecimal(umbralStockBajo)) <= 0}">
+									<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+									Stock bajo
+								</span>
+								<span class="chip chip--verde" th:if="${producto.stock.compareTo(new java.math.BigDecimal(umbralStockBajo)) > 0}">
+									<i class="bi bi-check-circle" aria-hidden="true"></i>
+									Con stock
+								</span>
+								<span th:text="${producto.stock.stripTrailingZeros().toPlainString()}">0</span>
+							</td>
+							<td th:text="${@dinero.pesos(producto.precioVenta)}">0</td>
+							<td sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')"
+									th:text="${ultimaProduccion[producto.id] != null and ultimaProduccion[producto.id].costoUnitario != null ? @dinero.costo(ultimaProduccion[producto.id].costoUnitario) : '-'}">-</td>
+							<td sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')"
+									th:text="${ultimaProduccion[producto.id] != null and ultimaProduccion[producto.id].costoUnitario != null ? @dinero.pesos(producto.precioVenta.subtract(ultimaProduccion[producto.id].costoUnitario)) : '-'}">-</td>
+							<td class="text-end" sec:authorize="hasRole('ADMINISTRADOR')">
+								<a class="btn-accion" th:href="@{'/productos/' + ${producto.id} + '/precio'}">
+									<i class="bi bi-pencil" aria-hidden="true"></i>
+									Editar precio
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

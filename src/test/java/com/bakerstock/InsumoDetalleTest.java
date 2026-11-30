@@ -135,14 +135,14 @@ class InsumoDetalleTest {
 	}
 
 	@Test
-	@DisplayName("AC-026.3 consulta de un insumo sin lotes: stock 0 y «Sin lotes registrados»")
+	@DisplayName("AC-026.3 consulta de un insumo sin lotes: stock 0 y «Este insumo no tiene lotes» (texto actualizado por el Product Owner)")
 	void insumoSinLotes() throws Exception {
 		Insumo insumo = crearInsumo("Mermelada de fresa-" + UUID.randomUUID());
 		MockHttpSession sesion = iniciarSesion(crearUsuario(Rol.COMPRADOR));
 
 		mockMvc.perform(get("/insumos/{id}", insumo.getId()).session(sesion))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Sin lotes registrados")));
+				.andExpect(content().string(containsString("Este insumo no tiene lotes")));
 	}
 
 	@Test

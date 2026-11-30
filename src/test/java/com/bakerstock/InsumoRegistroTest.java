@@ -122,7 +122,7 @@ class InsumoRegistroTest {
 						.param("categoria", "AZUCARES")
 						.param("stockMinimo", "-1"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_INVALIDO")));
+				.andExpect(content().string(containsString("El stock mínimo no puede ser negativo")));
 
 		assertThat(insumos.count()).isEqualTo(antes);
 	}
@@ -141,7 +141,7 @@ class InsumoRegistroTest {
 						.param("categoria", "HARINAS")
 						.param("stockMinimo", "3000"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_DUPLICADO")));
+				.andExpect(content().string(containsString("Ya existe un insumo llamado")));
 
 		assertThat(insumos.count()).isEqualTo(antes);
 	}
@@ -159,8 +159,8 @@ class InsumoRegistroTest {
 						.param("stockMinimo", "1000"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(org.hamcrest.Matchers.allOf(
-						containsString("Use g, ml o unidad"),
-						containsString("DATO_INVALIDO"))));
+						containsString("Selecciona gramos (g), mililitros (ml) o unidad"),
+						containsString("no es válida"))));
 
 		assertThat(insumos.count()).isEqualTo(antes);
 	}

@@ -8,8 +8,8 @@ public class RestablecerForm {
 	/**
 	 * NFR-BAK-004: mínimo 8 caracteres con al menos una letra y un número.
 	 */
-	@NotBlank(message = "DATO_INVALIDO")
-	@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$", message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.restablecer.contrasena.obligatoria}")
+	@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$", message = "{validacion.restablecer.contrasena.formato}")
 	private String contrasena;
 
 	public String getContrasena() {

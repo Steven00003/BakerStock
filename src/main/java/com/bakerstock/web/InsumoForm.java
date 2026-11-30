@@ -5,27 +5,26 @@ import java.math.BigDecimal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.PositiveOrZero;
+
 
 public class InsumoForm {
 
-	@NotBlank(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.insumo.nombre.obligatorio}")
 	private String nombre;
 
 	/**
 	 * RN-01: la unidad base solo puede ser g, ml o unidad.
 	 */
-	@NotBlank(message = "DATO_INVALIDO")
-	@Pattern(regexp = "G|ML|UNIDAD", message = "Use g, ml o unidad (DATO_INVALIDO)")
+	@NotBlank(message = "{validacion.insumo.unidad.obligatoria}")
+	@Pattern(regexp = "G|ML|UNIDAD", message = "{validacion.insumo.unidad.invalida}")
 	private String unidadBase;
 
-	@NotBlank(message = "DATO_INVALIDO")
+	@NotBlank(message = "{validacion.insumo.categoria.obligatoria}")
 	@Pattern(regexp = "HARINAS|LACTEOS_Y_HUEVOS|GRASAS|LEVADURAS_Y_AGENTES|AZUCARES|RELLENOS_Y_FRUTAS|EMPAQUES|OTROS",
-			message = "DATO_INVALIDO")
+			message = "{validacion.insumo.categoria.invalida}")
 	private String categoria;
 
-	@NotNull(message = "DATO_INVALIDO")
-	@PositiveOrZero(message = "DATO_INVALIDO")
+	@NotNull(message = "{validacion.insumo.stock.obligatorio}")
 	private BigDecimal stockMinimo;
 
 	public String getNombre() {

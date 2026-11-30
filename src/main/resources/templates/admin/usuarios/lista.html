@@ -1,53 +1,143 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Usuarios — BakerStock</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+<head th:replace="~{fragmentos/comunes :: head('Usuarios — BakerStock')}"></head>
+<body class="pagina-app">
 	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
-	<div class="container mt-4">
-		<div class="d-flex justify-content-between align-items-center mb-3">
-			<h1 class="h4 mb-0">Usuarios</h1>
-			<a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary btn-sm">Nuevo usuario</a>
-		</div>
 
-		<div class="alert alert-warning" th:if="${param.error != null}">
-			No puedes desactivar tu propia cuenta.
-		</div>
-
-		<table class="table table-striped align-middle bg-white shadow-sm">
-			<thead>
-				<tr>
-					<th>Nombre</th>
-					<th>Correo</th>
-					<th>Rol</th>
-					<th>Estado</th>
-					<th>Acciones</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr th:each="u : ${usuarios}">
-					<td th:text="${u.nombre}"></td>
-					<td th:text="${u.correo}"></td>
-					<td th:text="${u.rol}"></td>
-					<td>
-						<span class="badge text-bg-success" th:if="${u.activo}">Activa</span>
-						<span class="badge text-bg-secondary" th:unless="${u.activo}">Inactiva</span>
-					</td>
-					<td>
-						<form th:if="${u.activo}" th:action="@{/admin/usuarios/{id}/desactivar(id=${u.id})}" method="post" class="d-inline">
-							<button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button>
-						</form>
-						<form th:unless="${u.activo}" th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}" method="post" class="d-inline">
-							<button type="submit" class="btn btn-outline-success btn-sm">Activar</button>
-						</form>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+	<div class="zona-toasts" aria-live="polite" aria-atomic="true">
+		<th:block th:if="${param.error == 'propia'}">
+			<div th:replace="~{fragmentos/comunes :: toast('error', #{validacion.usuario.desactivar.propia})}"></div>
+		</th:block>
+		<th:block th:if="${param.error == 'ultimo-administrador'}">
+			<div th:replace="~{fragmentos/comunes :: toast('error', #{validacion.usuario.desactivar.ultimo.admin})}"></div>
+		</th:block>
+		<th:block th:if="${contrasenaTemporal != null}">
+			<div th:replace="~{fragmentos/comunes :: toast('exito', 'Contraseña temporal: ' + ${contrasenaTemporal})}"></div>
+		</th:block>
 	</div>
+
+	<main class="contenedor pagina-app__contenido" data-zona-filtrable>
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-people" aria-hidden="true"></i>
+					El equipo del obrador
+				</span>
+				<h1 class="titulo-pagina">Usuarios</h1>
+				<p class="texto-pagina">
+					Cada persona con su rol y su acceso. Activa o desactiva cuentas sin
+					perder el historial de lo que hicieron.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary btn-brillo">
+					<i class="bi bi-person-plus" aria-hidden="true"></i>
+					Nuevo usuario
+				</a>
+			</div>
+		</header>
+
+		<div class="buscador" role="search">
+			<div class="buscador__campo">
+				<i class="bi bi-search" aria-hidden="true"></i>
+				<label class="solo-lectores" for="buscar-usuario">Buscar usuario</label>
+				<input type="search" class="form-control" id="buscar-usuario"
+						placeholder="Buscar por nombre, correo o rol…" data-buscador autocomplete="off">
+			</div>
+			<span class="buscador__contador" data-contador-resultados
+					th:text="${usuarios.size()} + ' usuarios'">0 usuarios</span>
+		</div>
+
+		<div class="estado-vacio" th:if="${usuarios.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">Todavía no hay usuarios</h2>
+			<p class="estado-vacio__texto">
+				Crea la primera cuenta para que el equipo pueda entrar a BakerStock.
+			</p>
+			<div class="estado-vacio__acciones">
+				<a class="btn btn-primary" th:href="@{/admin/usuarios/nuevo}">
+					<i class="bi bi-person-plus" aria-hidden="true"></i>
+					Nuevo usuario
+				</a>
+			</div>
+		</div>
+
+		<div class="panel-tabla" th:unless="${usuarios.isEmpty()}" data-panel-tabla>
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada" data-tabla-filtrable>
+					<caption class="solo-lectores">
+						Listado de usuarios con su rol, estado y acciones de activación.
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">Usuario</th>
+							<th scope="col">Rol</th>
+							<th scope="col">Estado</th>
+							<th scope="col" class="text-end">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="u : ${usuarios}" data-filtrable
+								th:attr="data-texto=${u.nombre + ' ' + u.correo + ' ' + u.rol}">
+							<td data-etiqueta="Usuario">
+								<div class="celda-principal">
+									<span class="celda-principal__titulo" th:text="${u.nombre}">Nombre</span>
+									<span class="celda-principal__meta" th:text="${u.correo}">correo@bakerstock.test</span>
+								</div>
+							</td>
+							<td data-etiqueta="Rol">
+								<span class="chip chip--trigo">
+									<i class="bi bi-person-badge" aria-hidden="true"></i>
+									<span th:text="${u.rol}">ROL</span>
+								</span>
+							</td>
+							<td data-etiqueta="Estado">
+								<span class="chip chip--verde" th:if="${u.activo}">
+									<i class="bi bi-check-circle" aria-hidden="true"></i>
+									Activa
+								</span>
+								<span class="chip chip--neutro" th:unless="${u.activo}">
+									<i class="bi bi-pause-circle" aria-hidden="true"></i>
+									Inactiva
+								</span>
+							</td>
+							<td data-etiqueta="Acciones">
+								<div class="acciones-tabla">
+									<a class="btn-accion" th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">
+										<i class="bi bi-pencil" aria-hidden="true"></i>
+										Editar
+									</a>
+									<form th:if="${u.activo}"
+											th:action="@{/admin/usuarios/{id}/desactivar(id=${u.id})}"
+											method="post" class="m-0">
+										<button type="submit" class="btn btn-outline-danger btn-sm">
+											<i class="bi bi-person-dash" aria-hidden="true"></i>
+											Desactivar
+										</button>
+									</form>
+									<form th:unless="${u.activo}"
+											th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}"
+											method="post" class="m-0">
+										<button type="submit" class="btn btn-outline-success btn-sm">
+											<i class="bi bi-person-check" aria-hidden="true"></i>
+											Activar
+										</button>
+									</form>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="estado-vacio" data-sin-resultados hidden>
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay usuarios que coincidan</h2>
+			<p class="estado-vacio__texto">Prueba con otro nombre, correo o rol.</p>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
 </body>
 </html>

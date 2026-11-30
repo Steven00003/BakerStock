@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Ventas — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+					Mostrador
+				</span>
+				<h1 class="titulo-pagina">Ventas</h1>
+				<p class="texto-pagina">
+					Ventas registradas por el Cajero.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/ventas.csv}">
+					<i class="bi bi-download" aria-hidden="true"></i>
+					Exportar CSV
+				</a>
+				<a class="btn btn-primary btn-brillo" th:href="@{/ventas/nueva}"
+						sec:authorize="hasRole('CAJERO')">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Nueva venta
+				</a>
+			</div>
+		</header>
+
+		<div class="estado-vacio" th:if="${ventas.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay ventas registradas</h2>
+			<p class="texto-pagina">Cuando el Cajero registre la primera, aparecerá aquí.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${ventas.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha</th>
+							<th scope="col">Cajero</th>
+							<th scope="col">Estado</th>
+							<th scope="col">Total</th>
+							<th scope="col" class="text-end">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="venta : ${ventas}">
+							<td th:text="${venta.fecha}">2026-01-01</td>
+							<td th:text="${venta.cajero.correo}">correo</td>
+							<td th:text="${venta.estado}">REGISTRADA</td>
+							<td th:text="${@dinero.pesos(venta.total)}">0</td>
+							<td class="text-end">
+								<a class="btn-accion" th:href="@{'/ventas/' + ${venta.id}}">
+									<i class="bi bi-eye" aria-hidden="true"></i>
+									Ver
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

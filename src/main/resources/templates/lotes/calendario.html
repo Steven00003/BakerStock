@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Calendario de vencimientos — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<div class="print-header">BakerStock — Calendario de vencimientos</div>
+
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-calendar3" aria-hidden="true"></i>
+					Inventario
+				</span>
+				<h1 class="titulo-pagina">Calendario de vencimientos</h1>
+				<p class="texto-pagina" th:text="${mesTexto}">Noviembre 2026</p>
+			</div>
+			<div class="cabecera-pagina__acciones no-imprimir">
+				<button type="button" class="btn-accion" onclick="window.print()">
+					<i class="bi bi-printer" aria-hidden="true"></i>
+					Imprimir
+				</button>
+			</div>
+		</header>
+
+		<section class="calendario-resumen" aria-label="Resumen del mes">
+			<div class="calendario-resumen__item">
+				<span class="calendario-resumen__etiqueta">Total de lotes que vencen</span>
+				<span class="calendario-resumen__valor" data-resumen="total" th:text="${resumen.total}">0</span>
+			</div>
+			<div class="calendario-resumen__item">
+				<span class="calendario-resumen__etiqueta">Ya vencidos</span>
+				<span class="calendario-resumen__valor calendario-resumen__valor--rojo" data-resumen="vencidos"
+						th:text="${resumen.vencidos}">0</span>
+			</div>
+			<div class="calendario-resumen__item">
+				<span class="calendario-resumen__etiqueta">Próximos a vencer</span>
+				<span class="calendario-resumen__valor calendario-resumen__valor--ambar" data-resumen="proximos"
+						th:text="${resumen.proximos}">0</span>
+			</div>
+		</section>
+
+		<div class="calendario-nav no-imprimir" aria-label="Navegación de meses">
+			<a class="btn-accion" th:href="@{/lotes/calendario(mes=${mesAnterior})}">
+				<i class="bi bi-chevron-left" aria-hidden="true"></i>
+				Anterior
+			</a>
+			<a class="btn-accion" th:href="@{/lotes/calendario}">Hoy</a>
+			<a class="btn-accion" th:href="@{/lotes/calendario(mes=${mesSiguiente})}">
+				Siguiente
+				<i class="bi bi-chevron-right" aria-hidden="true"></i>
+			</a>
+		</div>
+
+		<div class="estado-vacio" role="status" th:if="${resumen.total == 0}">
+			No hay lotes por vencer en este mes.
+		</div>
+
+		<div class="panel-tabla calendario-tabla">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-calendario">
+					<caption class="sr-only" th:text="'Calendario de vencimientos de ' + ${mesTexto}">
+						Calendario de vencimientos
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col" th:each="dia : ${semanaDias}" th:text="${dia}">Lunes</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="semana : ${semanas}">
+							<td class="calendario-dia"
+									th:each="dia, diaIter : ${semana}"
+									th:classappend="${dia.delMes} ? '' : ' calendario-dia--vecino'"
+									th:attr="data-nombre-dia=${semanaDias[diaIter.index]}">
+								<a class="calendario-dia__boton"
+										th:classappend="'calendario-dia__boton--' + ${dia.estado}"
+										th:href="@{/lotes/calendario(mes=${mesParametro},dia=${dia.fecha})}"
+										th:attr="aria-label=${dia.etiqueta},data-dia=${dia.fecha},data-estado=${dia.estado},aria-current=${dia.hoy} ? 'date' : null">
+									<span class="calendario-dia__numero" th:text="${dia.fecha.dayOfMonth}">1</span>
+									<span class="calendario-dia__chip chip"
+											th:if="${dia.cantidad > 0}"
+											th:classappend="'chip--' + ${dia.estado}"
+											th:text="${dia.cantidad}">2</span>
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<section class="panel" aria-labelledby="calendario-dia-titulo">
+			<h2 class="panel__titulo" id="calendario-dia-titulo"
+					th:text="'Lotes que vencen el ' + ${etiquetaDia}">Lotes que vencen el 30 de noviembre</h2>
+
+			<div class="estado-vacio" role="status" th:if="${lotesDia.isEmpty()}">
+				No hay lotes que vencen este día.
+			</div>
+
+			<div class="panel-tabla" th:unless="${lotesDia.isEmpty()}">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Número de lote</th>
+								<th scope="col">Cantidad actual</th>
+								<th scope="col">Proveedor</th>
+								<th scope="col">Detalle</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="lote : ${lotesDia}">
+								<td th:text="${lote.insumo.nombre}">Insumo</td>
+								<td th:text="${lote.numeroLote}">L-000</td>
+								<td th:text="${lote.cantidadActual.stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${lote.proveedor != null} ? ${lote.proveedor.nombre} : 'Sin proveedor'">
+									Sin proveedor
+								</td>
+								<td>
+									<a th:if="${puedeVerTrazabilidad}"
+											th:href="@{'/lotes/' + ${lote.id} + '/trazabilidad'}">Trazabilidad</a>
+									<a th:unless="${puedeVerTrazabilidad}"
+											th:href="@{'/insumos/' + ${lote.insumo.id}}">Ver insumo</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

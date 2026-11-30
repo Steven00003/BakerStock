@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Conteos físicos — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-clipboard-check" aria-hidden="true"></i>
+					Inventario
+				</span>
+				<h1 class="titulo-pagina">Conteos físicos</h1>
+				<p class="texto-pagina">
+					Conteos realizados por el Almacenista y sus ajustes.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" th:href="@{/inventario/conteos/nuevo}"
+						sec:authorize="hasRole('ALMACENISTA')">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Nuevo conteo
+				</a>
+			</div>
+		</header>
+
+		<form class="panel-filtros" method="get" th:action="@{/inventario/conteos}">
+			<div class="panel-filtros__campo">
+				<label for="insumoId">Insumo</label>
+				<select class="form-select" id="insumoId" name="insumoId">
+					<option value="">Todos</option>
+					<option th:each="i : ${insumos}" th:value="${i.id}"
+							th:text="${i.nombre}" th:selected="${insumoId != null and insumoId == i.id}"></option>
+				</select>
+			</div>
+			<div class="panel-filtros__campo">
+				<label for="desde">Desde</label>
+				<input class="form-control" type="date" id="desde" name="desde" th:value="${desde}">
+			</div>
+			<div class="panel-filtros__campo">
+				<label for="hasta">Hasta</label>
+				<input class="form-control" type="date" id="hasta" name="hasta" th:value="${hasta}">
+			</div>
+			<div class="panel-filtros__campo">
+				<label for="tipo">Diferencia</label>
+				<select class="form-select" id="tipo" name="tipo">
+					<option value="">Todas</option>
+					<option value="FALTANTE" th:selected="${tipo == 'FALTANTE'}">Faltante</option>
+					<option value="SOBRANTE" th:selected="${tipo == 'SOBRANTE'}">Sobrante</option>
+					<option value="SIN_DIFERENCIA" th:selected="${tipo == 'SIN_DIFERENCIA'}">Sin diferencia</option>
+				</select>
+			</div>
+			<div class="panel-filtros__acciones">
+				<button class="btn btn-outline-primary" type="submit">Filtrar</button>
+				<a class="btn btn-outline-secondary" th:href="@{/inventario/conteos}">Limpiar</a>
+			</div>
+		</form>
+
+		<div class="estado-vacio" th:if="${conteos.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay conteos registrados</h2>
+			<p class="texto-pagina">Cuando el Almacenista registre el primero, aparecerá aquí.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${conteos.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha</th>
+							<th scope="col">Insumo</th>
+							<th scope="col" class="text-end">Stock del sistema</th>
+							<th scope="col" class="text-end">Contado</th>
+							<th scope="col" class="text-end">Diferencia</th>
+							<th scope="col">Causa</th>
+							<th scope="col">Usuario</th>
+							<th scope="col" class="text-end">Detalle</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="conteo : ${conteos.content}">
+							<td th:text="${T(com.bakerstock.web.FormatoCantidad).fecha(conteo.fecha)}">01/01/2026</td>
+							<td th:text="${conteo.insumo.nombre}">Insumo</td>
+							<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(conteo.cantidadSistema, conteo.insumo)}">0 g</td>
+							<td class="text-end" th:text="${T(com.bakerstock.web.FormatoCantidad).conUnidad(conteo.cantidadContada, conteo.insumo)}">0 g</td>
+							<td class="text-end">
+								<span class="chip chip--verde" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) == 0}">Sin diferencia</span>
+								<span class="chip chip--ambar" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) > 0}">Sobrante</span>
+								<span class="chip chip--rojo" th:if="${conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) < 0}">Faltante</span>
+								<span th:text="${(conteo.diferencia.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? '+' : '') + T(com.bakerstock.web.FormatoCantidad).numero(conteo.diferencia) + ' ' + T(com.bakerstock.web.FormatoCantidad).unidad(conteo.insumo, conteo.diferencia)}">0 g</span>
+							</td>
+							<td th:text="${conteo.causa != null ? conteo.causa : '-'}">-</td>
+							<td th:text="${conteo.usuario.correo}">correo</td>
+							<td class="text-end">
+								<a class="btn-accion" th:href="@{'/inventario/conteos/' + ${conteo.id}}">Ver detalle</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<nav class="paginacion" th:if="${conteos.totalPages > 1}" aria-label="Paginación de conteos">
+			<a th:if="${!conteos.first}" class="btn-accion"
+					th:href="@{/inventario/conteos(insumoId=${insumoId},desde=${desde},hasta=${hasta},tipo=${tipo},page=${conteos.number - 1})}">Anterior</a>
+			<span th:text="${'Página ' + (conteos.number + 1) + ' de ' + conteos.totalPages}">Página 1 de 1</span>
+			<a th:if="${!conteos.last}" class="btn-accion"
+					th:href="@{/inventario/conteos(insumoId=${insumoId},desde=${desde},hasta=${hasta},tipo=${tipo},page=${conteos.number + 1})}">Siguiente</a>
+		</nav>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

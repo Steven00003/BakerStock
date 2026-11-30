@@ -28,6 +28,10 @@ public class Lote {
 	@JoinColumn(name = "insumo_id", nullable = false)
 	private Insumo insumo;
 
+	@ManyToOne
+	@JoinColumn(name = "proveedor_id")
+	private Proveedor proveedor;
+
 	@Column(name = "numero_lote", nullable = false)
 	private String numeroLote;
 
@@ -60,6 +64,14 @@ public class Lote {
 
 	public void setInsumo(Insumo insumo) {
 		this.insumo = insumo;
+	}
+
+	public Proveedor getProveedor() {
+		return proveedor;
+	}
+
+	public void setProveedor(Proveedor proveedor) {
+		this.proveedor = proveedor;
 	}
 
 	public String getNumeroLote() {

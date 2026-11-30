@@ -22,8 +22,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -52,7 +54,7 @@ class AuthLogoutTest {
 	}
 
 	@Test
-	@DisplayName("AC-017.1 tras cerrar sesión, abrir / con la sesión antigua redirige a /login")
+	@DisplayName("AC-017.1 tras cerrar sesión, abrir / con la sesión antigua muestra la aterrizaje pública y no el inicio (texto del criterio actualizado por el Product Owner)")
 	void logoutInvalidaSesion() throws Exception {
 		String correo = crearUsuarioActivo(Rol.COMPRADOR);
 		MvcResult login = mockMvc.perform(formLogin().user(correo).password(CLAVE))
@@ -65,7 +67,10 @@ class AuthLogoutTest {
 				.andExpect(redirectedUrl("/login?logout"));
 
 		mockMvc.perform(get("/").session(sesion))
-				.andExpect(redirectedUrlPattern("**/login"));
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.allOf(
+						org.hamcrest.Matchers.containsString("BakerStock"),
+						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Conectado como")))));
 	}
 
 }

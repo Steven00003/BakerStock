@@ -66,6 +66,8 @@ class MenuPorRolTest {
 				.andExpect(content().string(org.hamcrest.Matchers.allOf(
 						org.hamcrest.Matchers.containsString("Proveedores"),
 						org.hamcrest.Matchers.containsString("Insumos"),
+						org.hamcrest.Matchers.containsString("data-busqueda-abrir"),
+						org.hamcrest.Matchers.containsString("data-busqueda-paleta"),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Usuarios")))));
 	}
 
@@ -78,7 +80,9 @@ class MenuPorRolTest {
 				.andExpect(content().string(org.hamcrest.Matchers.allOf(
 						org.hamcrest.Matchers.containsString("Usuarios"),
 						org.hamcrest.Matchers.containsString("Proveedores"),
-						org.hamcrest.Matchers.containsString("Insumos"))));
+						org.hamcrest.Matchers.containsString("Insumos"),
+						org.hamcrest.Matchers.containsString("data-busqueda-abrir"),
+						org.hamcrest.Matchers.containsString("data-busqueda-paleta"))));
 	}
 
 	@Test
@@ -89,6 +93,8 @@ class MenuPorRolTest {
 				.andExpect(status().isOk())
 				.andExpect(content().string(org.hamcrest.Matchers.allOf(
 						org.hamcrest.Matchers.containsString("Insumos"),
+						org.hamcrest.Matchers.containsString("data-busqueda-abrir"),
+						org.hamcrest.Matchers.containsString("data-busqueda-paleta"),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Usuarios")),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Proveedores")))));
 	}
@@ -101,6 +107,8 @@ class MenuPorRolTest {
 				.andExpect(status().isOk())
 				.andExpect(content().string(org.hamcrest.Matchers.allOf(
 						org.hamcrest.Matchers.containsString("Inicio"),
+						org.hamcrest.Matchers.containsString("data-busqueda-abrir"),
+						org.hamcrest.Matchers.containsString("data-busqueda-paleta"),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Usuarios")),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Proveedores")),
 						org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Insumos")))));

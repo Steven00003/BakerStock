@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Detalle de producción — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-gear" aria-hidden="true"></i>
+					Producción
+				</span>
+				<h1 class="titulo-pagina" th:text="${produccion.receta.nombre}">Receta</h1>
+				<div class="mensaje-validacion visible" role="alert" th:if="${param.sinPrecio != null}">
+					<span th:text="#{validacion.produccion.producto.sin.precio}">Este producto aún no tiene precio; no se podrá vender hasta que el Administrador lo fije.</span>
+					<a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{'/productos/' + ${param.sinPrecio} + '/precio'}">Fijar precio</a>
+				</div>
+				<p class="texto-pagina">
+					Cantidad obtenida: <span th:text="${produccion.cantidadObtenida.stripTrailingZeros().toPlainString()}">0</span>.
+					Costo total: <span th:text="${produccion.costoTotal != null ? @dinero.costo(produccion.costoTotal) : '-'}">-</span>.
+					Costo por unidad: <span th:text="${produccion.costoUnitario != null ? @dinero.costo(produccion.costoUnitario) : '-'}">-</span>.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/produccion}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Lote</th>
+								<th scope="col">Cantidad</th>
+								<th scope="col">Costo unitario del lote</th>
+								<th scope="col">Subtotal</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="movimiento : ${consumos}">
+								<td th:text="${movimiento.insumo.nombre}">Insumo</td>
+								<td th:text="${movimiento.lote.numeroLote}">Lote</td>
+								<td th:text="${movimiento.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${@dinero.costo(movimiento.lote.costoUnitario)}">0</td>
+								<td th:text="${@dinero.pesos(movimiento.cantidad.multiply(movimiento.lote.costoUnitario))}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

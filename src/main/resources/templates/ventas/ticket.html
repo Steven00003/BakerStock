@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Ticket de venta — BakerStock')}"></head>
+<body class="ticket-venta" th:attr="data-ticket-imprimir=${puedeImprimir ? 'true' : null}">
+	<style>
+		@page {
+			size: 80mm auto;
+			margin: 4mm;
+		}
+	</style>
+
+	<main class="ticket-venta__hoja" th:if="${puedeImprimir}">
+		<header class="ticket-venta__cabecera">
+			<h1>BakerStock</h1>
+			<p th:text="${'Venta N. ' + venta.id}">Venta N. 0</p>
+			<p>Fecha: <span th:text="${fechaTexto}">01/01/2026</span></p>
+			<p>Cajero: <span th:text="${venta.cajero.correo}">cajero@bakerstock.test</span></p>
+		</header>
+
+		<table class="ticket-venta__lineas">
+			<thead>
+				<tr>
+					<th scope="col">Producto</th>
+					<th scope="col">Cant.</th>
+					<th scope="col">Precio</th>
+					<th scope="col">Subtotal</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="linea : ${venta.lineas}">
+					<td th:text="${linea.producto.nombre}">Producto</td>
+					<td th:text="${linea.cantidad.stripTrailingZeros().toPlainString()}">1</td>
+					<td th:text="${@dinero.pesos(linea.precioUnitario)}">$0</td>
+					<td th:text="${@dinero.pesos(linea.subtotal)}">$0</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="ticket-venta__totales">
+			<p><span>Subtotal</span> <span th:text="${@dinero.pesos(subtotal)}">$0</span></p>
+			<p>
+				<span>Descuento <span th:text="${descuentoPorcentajeTexto}">0%</span></span>
+				<span th:text="${descuentoTexto}">$0</span>
+			</p>
+			<p class="ticket-venta__total"><span>Total</span> <span th:text="${@dinero.pesos(venta.total)}">$0</span></p>
+		</div>
+
+		<p class="ticket-venta__gracias">Gracias por su compra</p>
+	</main>
+
+	<section class="ticket-venta__aviso" th:unless="${puedeImprimir}">
+		<h1>BakerStock</h1>
+		<p>Este ticket solo está disponible para ventas registradas.</p>
+		<p>Estado: <strong th:text="${venta.estado.name()}">PENDIENTE_AUTORIZACION</strong></p>
+		<p th:if="${venta.motivoRechazo != null}" th:text="${'Motivo: ' + venta.motivoRechazo}">Motivo</p>
+	</section>
+
+</body>
+</html>

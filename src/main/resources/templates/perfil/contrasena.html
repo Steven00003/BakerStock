@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Cambiar contraseña — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-key" aria-hidden="true"></i>
+					Mi perfil
+				</span>
+				<h1 class="titulo-pagina">Cambiar contraseña</h1>
+				<p class="texto-pagina">
+					La nueva contraseña debe tener al menos 10 caracteres, con letras y números.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/perfil}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<form th:action="@{/perfil/contrasena}" th:object="${formulario}" method="post" class="formulario" novalidate>
+				<div class="mensaje-validacion visible" role="alert" th:if="${#fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.globalErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+				<div class="mensaje-validacion visible" role="alert"
+						th:if="${#fields.hasAnyErrors() and not #fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.allErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating campo-password">
+						<input type="password" class="form-control" id="actual" th:field="*{actual}" required
+								th:classappend="${#fields.hasErrors('actual')} ? 'is-invalid'">
+						<label for="actual">Contraseña actual</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('actual')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('actual')}" th:errors="*{actual}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating campo-password">
+						<input type="password" class="form-control" id="nueva" th:field="*{nueva}" required
+								minlength="10" th:classappend="${#fields.hasErrors('nueva')} ? 'is-invalid'">
+						<label for="nueva">Nueva contraseña</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('nueva')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating campo-password">
+						<input type="password" class="form-control" id="confirmacion" th:field="*{confirmacion}" required
+								th:classappend="${#fields.hasErrors('confirmacion')} ? 'is-invalid'">
+						<label for="confirmacion">Confirmar nueva contraseña</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('confirmacion')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('confirmacion')}" th:errors="*{confirmacion}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="botones-formulario">
+					<button type="submit" class="btn btn-primary btn-lg btn-brillo">
+						<i class="bi bi-key" aria-hidden="true"></i>
+						Cambiar contraseña
+					</button>
+					<a class="btn btn-outline-secondary" th:href="@{/perfil}">Cancelar</a>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Kardex — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<div class="print-header">
+		<strong>BakerStock</strong> — Kardex
+		<div>Fecha: <span th:text="${hoy}">2026-01-01</span></div>
+		<div>Usuario: <span sec:authentication="name">usuario</span></div>
+	</div>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-clock-history" aria-hidden="true"></i>
+					Kardex
+				</span>
+				<h1 class="titulo-pagina" th:text="${insumo.nombre}">Insumo</h1>
+				<p class="texto-pagina">
+					Movimientos del insumo en orden cronológico. Los movimientos son inmutables.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{'/insumos/' + ${insumo.id} + '/kardex.csv'(desde=${desde},hasta=${hasta},tipo=${tipo})}">
+					<i class="bi bi-download" aria-hidden="true"></i>
+					Exportar CSV
+				</a>
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+					<i class="bi bi-printer" aria-hidden="true"></i>
+					Imprimir
+				</button>
+				<a class="btn btn-outline-secondary" th:href="@{'/insumos/' + ${insumo.id}}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="rejilla-resumen">
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Unidad base</div>
+				<div class="tarjeta-stock__valor" th:text="${insumo.unidadBase.name() == 'G' ? 'g' : (insumo.unidadBase.name() == 'ML' ? 'ml' : 'unidad')}">g</div>
+			</article>
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Stock actual</div>
+				<div class="tarjeta-stock__valor" th:text="${insumo.stockTotal().stripTrailingZeros().toPlainString()}">0</div>
+			</article>
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Total entradas</div>
+				<div class="tarjeta-stock__valor" th:text="${totalEntradas.stripTrailingZeros().toPlainString()}">0</div>
+			</article>
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Total salidas</div>
+				<div class="tarjeta-stock__valor" th:text="${totalSalidas.stripTrailingZeros().toPlainString()}">0</div>
+			</article>
+		</div>
+
+		<form method="get" th:action="@{'/insumos/' + ${insumo.id} + '/kardex'}" class="buscador" role="search">
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="tipo">Tipo</label>
+				<select class="form-select" id="tipo" name="tipo">
+					<option value="">Todos</option>
+					<option value="ENTRADA" th:selected="${tipo == 'ENTRADA'}">Entrada</option>
+					<option value="SALIDA" th:selected="${tipo == 'SALIDA'}">Salida</option>
+					<option value="AJUSTE" th:selected="${tipo == 'AJUSTE'}">Ajuste</option>
+				</select>
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="desde">Desde</label>
+				<input type="date" class="form-control" id="desde" name="desde" th:value="${desde}">
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="hasta">Hasta</label>
+				<input type="date" class="form-control" id="hasta" name="hasta" th:value="${hasta}">
+			</div>
+			<button type="submit" class="btn btn-outline-secondary">
+				<i class="bi bi-funnel" aria-hidden="true"></i>
+				Filtrar
+			</button>
+		</form>
+
+		<div class="estado-vacio" th:if="${movimientos.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay movimientos</h2>
+			<p class="texto-pagina">Este insumo todavía no tiene movimientos registrados.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${movimientos.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha</th>
+							<th scope="col">Tipo</th>
+							<th scope="col">Motivo</th>
+							<th scope="col">Lote</th>
+							<th scope="col">Cantidad</th>
+							<th scope="col">Saldo resultante</th>
+							<th scope="col">Usuario</th>
+							<th scope="col">Trazabilidad</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="movimiento : ${movimientos}">
+							<td th:text="${movimiento.fecha}">2026-01-01</td>
+							<td>
+								<span class="chip chip--verde" th:if="${movimiento.tipo.name() == 'ENTRADA'}">Entrada</span>
+								<span class="chip chip--rojo" th:if="${movimiento.tipo.name() == 'SALIDA'}">Salida</span>
+								<span class="chip chip--ambar" th:if="${movimiento.tipo.name() == 'AJUSTE'}">Ajuste</span>
+							</td>
+							<td th:text="${movimiento.motivo}">RECEPCION</td>
+							<td th:text="${movimiento.lote != null ? movimiento.lote.numeroLote : '-'}">L-000</td>
+							<td th:text="${movimiento.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+							<td th:text="${movimiento.saldoResultante.stripTrailingZeros().toPlainString()}">0</td>
+							<td th:text="${movimiento.usuario.correo}">correo</td>
+							<td>
+								<a th:if="${movimiento.lote != null}"
+										sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')"
+										th:href="@{'/lotes/' + ${movimiento.lote.id} + '/trazabilidad'}">
+									Trazabilidad
+								</a>
+								<span th:unless="${movimiento.lote != null}">-</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

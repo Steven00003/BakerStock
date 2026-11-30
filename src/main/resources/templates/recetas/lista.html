@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Recetas — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido" data-zona-filtrable>
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-journal-text" aria-hidden="true"></i>
+					El obrador
+				</span>
+				<h1 class="titulo-pagina">Recetas</h1>
+				<p class="texto-pagina">
+					Recetas con sus insumos, rendimiento y producto terminado asociado.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" th:href="@{/recetas/nueva}"
+						sec:authorize="hasRole('PANADERO')">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Nueva receta
+				</a>
+			</div>
+		</header>
+
+		<div class="estado-vacio" th:if="${recetas.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay recetas registradas</h2>
+			<p class="texto-pagina">Cuando el Panadero registre la primera, aparecerá aquí.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${recetas.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada" data-tabla-filtrable>
+					<thead>
+						<tr>
+							<th scope="col">Nombre</th>
+							<th scope="col">Rendimiento</th>
+							<th scope="col" class="text-end">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="receta : ${recetas}" data-filtrable
+								th:attr="data-texto=${receta.nombre}">
+							<td data-etiqueta="Receta">
+								<div class="celda-principal">
+									<span class="celda-principal__titulo" th:text="${receta.nombre}">Receta</span>
+								</div>
+							</td>
+							<td data-etiqueta="Rendimiento"
+									th:text="${receta.rendimiento.stripTrailingZeros().toPlainString() + ' ' + receta.unidadRendimiento}">
+								10 unidades
+							</td>
+							<td data-etiqueta="Acciones" class="text-end">
+								<a class="btn-accion" th:href="@{'/recetas/' + ${receta.id}}">
+									<i class="bi bi-eye" aria-hidden="true"></i>
+									Ver
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

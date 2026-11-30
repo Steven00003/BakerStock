@@ -17,7 +17,7 @@ import jakarta.validation.Payload;
 @Constraint(validatedBy = ContactoRequeridoValidator.class)
 public @interface ContactoRequerido {
 
-	String message() default "DATO_INVALIDO";
+	String message() default "{validacion.proveedor.contacto.obligatorio}";
 
 	Class<?>[] groups() default {};
 

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Órdenes por autorizar — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<h1 class="titulo-pagina">Órdenes por autorizar</h1>
+				<p class="texto-pagina">Órdenes de compra pendientes de decisión del Administrador.</p>
+			</div>
+		</header>
+		<div class="mensaje-validacion visible" role="alert" th:if="${error != null}">
+			<span th:text="${error}">Error</span>
+		</div>
+		<div class="panel-tabla" th:unless="${ordenes.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha</th>
+							<th scope="col">Proveedor</th>
+							<th scope="col">Solicitante</th>
+							<th scope="col" class="text-end">Total</th>
+							<th scope="col" class="text-end">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="orden : ${ordenes}">
+							<td th:text="${orden.fecha}">2026-01-01</td>
+							<td th:text="${orden.proveedor.nombre}">Proveedor</td>
+							<td th:text="${orden.creadaPor.correo}">correo</td>
+							<td class="text-end" th:text="${@dinero.pesos(orden.montoTotal)}">0</td>
+							<td class="text-end">
+								<a class="btn-accion" th:href="@{'/compras/' + ${orden.id}}">Ver</a>
+								<form th:action="@{'/compras/' + ${orden.id} + '/autorizacion'}" method="post" class="d-inline">
+									<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+									<input type="hidden" name="decision" value="AUTORIZAR" />
+									<button type="submit" class="btn-accion">Autorizar</button>
+								</form>
+								<form th:action="@{'/compras/' + ${orden.id} + '/autorizacion'}" method="post" class="d-inline">
+									<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+									<input type="hidden" name="decision" value="RECHAZAR" />
+									<input type="text" name="motivo" placeholder="Motivo" class="form-control form-control-sm d-inline w-auto" />
+									<button type="submit" class="btn-accion">Rechazar</button>
+								</form>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="estado-vacio" th:if="${ordenes.isEmpty()}">
+			<p>No hay órdenes por autorizar.</p>
+		</div>
+	</main>
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

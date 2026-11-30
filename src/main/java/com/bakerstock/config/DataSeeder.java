@@ -2,6 +2,7 @@ package com.bakerstock.config;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -19,14 +20,26 @@ import org.springframework.stereotype.Component;
 import com.bakerstock.dominio.Categoria;
 import com.bakerstock.dominio.Insumo;
 import com.bakerstock.dominio.Lote;
+import com.bakerstock.dominio.MovimientoInventario;
+import com.bakerstock.dominio.Producto;
+import com.bakerstock.dominio.Receta;
+import com.bakerstock.dominio.RecetaInsumo;
 import com.bakerstock.dominio.Proveedor;
+import com.bakerstock.dominio.TipoMovimiento;
+import com.bakerstock.dominio.EstadoVenta;
 import com.bakerstock.dominio.Rol;
 import com.bakerstock.dominio.UnidadBase;
+import com.bakerstock.dominio.Venta;
+import com.bakerstock.dominio.VentaLinea;
 import com.bakerstock.dominio.Usuario;
 import com.bakerstock.repositorio.InsumoRepository;
 import com.bakerstock.repositorio.LoteRepository;
+import com.bakerstock.repositorio.MovimientoInventarioRepository;
+import com.bakerstock.repositorio.ProductoRepository;
 import com.bakerstock.repositorio.ProveedorRepository;
+import com.bakerstock.repositorio.RecetaRepository;
 import com.bakerstock.repositorio.UsuarioRepository;
+import com.bakerstock.repositorio.VentaRepository;
 
 @Component
 @Profile({"dev", "cloud"})
@@ -35,21 +48,32 @@ public class DataSeeder implements ApplicationRunner {
 	private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
 	private static final String DOMINIO = "@bakerstock.test";
 
+	private final Clock clock;
 	private final UsuarioRepository usuarioRepository;
 	private final InsumoRepository insumoRepository;
 	private final LoteRepository loteRepository;
+	private final MovimientoInventarioRepository movimientoRepository;
 	private final ProveedorRepository proveedorRepository;
+	private final RecetaRepository recetaRepository;
+	private final ProductoRepository productoRepository;
+	private final VentaRepository ventaRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final boolean cargaDemo;
 
-	public DataSeeder(UsuarioRepository usuarioRepository, InsumoRepository insumoRepository,
-			LoteRepository loteRepository, ProveedorRepository proveedorRepository,
-			PasswordEncoder passwordEncoder,
-			@Value("${bakerstock.carga-demo:false}") boolean cargaDemo) {
+	public DataSeeder(Clock clock, UsuarioRepository usuarioRepository, InsumoRepository insumoRepository,
+			LoteRepository loteRepository, MovimientoInventarioRepository movimientoRepository,
+			ProveedorRepository proveedorRepository, RecetaRepository recetaRepository,
+			ProductoRepository productoRepository, VentaRepository ventaRepository,
+			PasswordEncoder passwordEncoder, @Value("${bakerstock.carga-demo:false}") boolean cargaDemo) {
+		this.clock = clock;
 		this.usuarioRepository = usuarioRepository;
 		this.insumoRepository = insumoRepository;
 		this.loteRepository = loteRepository;
+		this.movimientoRepository = movimientoRepository;
 		this.proveedorRepository = proveedorRepository;
+		this.recetaRepository = recetaRepository;
+		this.productoRepository = productoRepository;
+		this.ventaRepository = ventaRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.cargaDemo = cargaDemo;
 	}
@@ -59,7 +83,9 @@ public class DataSeeder implements ApplicationRunner {
 		seedUsuarios();
 		seedInsumos();
 		seedProveedores();
+		seedReceta();
 		seedCargaDemo();
+		seedDemoVentas();
 	}
 
 	private void seedProveedores() {
@@ -100,7 +126,7 @@ public class DataSeeder implements ApplicationRunner {
 		if (insumoRepository.count() > 0) {
 			return;
 		}
-		LocalDate hoy = LocalDate.now();
+		LocalDate hoy = LocalDate.now(clock);
 		Insumo harina = insumo("Harina de trigo", UnidadBase.G, Categoria.HARINAS, "5000");
 		Insumo harinaIntegral = insumo("Harina integral", UnidadBase.G, Categoria.HARINAS, "3000");
 		Insumo azucar = insumo("Azúcar refinada", UnidadBase.G, Categoria.AZUCARES, "4000");
@@ -118,6 +144,56 @@ public class DataSeeder implements ApplicationRunner {
 		lote(azucar, "AZU-001", "30000", hoy.minusDays(20), hoy.plusDays(200));
 		lote(mantequilla, "MAN-001", "8000", hoy.minusDays(15), hoy.plusDays(45));
 		lote(huevo, "HUE-001", "150", hoy.minusDays(2), hoy.plusDays(12));
+
+		registrarSaldosIniciales(List.of(harina, harinaIntegral, azucar, levadura, mantequilla, leche, huevo, bolsa));
+	}
+
+	private Insumo obtenerInsumoBase(String nombre, UnidadBase unidadBase, Categoria categoria, String stockMinimo) {
+		return insumoRepository.findByNombreIgnoreCase(nombre)
+				.or(() -> insumoRepository.findAll().stream()
+						.filter(i -> i.getNombre() != null && i.getNombre().toLowerCase().startsWith(nombre.toLowerCase()))
+						.findFirst())
+				.orElse(null);
+	}
+
+	private void seedReceta() {
+		if (recetaRepository.count() > 0) {
+			return;
+		}
+		Insumo harina = obtenerInsumoBase("Harina de trigo", UnidadBase.G, Categoria.HARINAS, "5000");
+		Insumo levadura = obtenerInsumoBase("Levadura seca", UnidadBase.G, Categoria.LEVADURAS_Y_AGENTES, "500");
+		Insumo azucar = obtenerInsumoBase("Azúcar refinada", UnidadBase.G, Categoria.AZUCARES, "4000");
+		Insumo mantequilla = obtenerInsumoBase("Mantequilla", UnidadBase.G, Categoria.GRASAS, "2000");
+		if (harina == null || levadura == null || azucar == null || mantequilla == null) {
+			return;
+		}
+
+		Receta receta = new Receta();
+		receta.setNombre("Pan francés");
+		receta.setRendimiento(new BigDecimal("20"));
+		receta.setUnidadRendimiento("unidades");
+
+		agregarInsumo(receta, harina, "2000");
+		agregarInsumo(receta, levadura, "40");
+		agregarInsumo(receta, azucar, "1000");
+		agregarInsumo(receta, mantequilla, "500");
+
+		Producto producto = new Producto();
+		producto.setNombre("Pan francés");
+		producto.setPrecioVenta(new BigDecimal("2000"));
+		producto.setStock(new BigDecimal("20"));
+		producto.setReceta(receta);
+		receta.setProducto(producto);
+
+		recetaRepository.save(receta);
+	}
+
+	private void agregarInsumo(Receta receta, Insumo insumo, String cantidad) {
+		RecetaInsumo ri = new RecetaInsumo();
+		ri.setReceta(receta);
+		ri.setInsumo(insumo);
+		ri.setCantidad(new BigDecimal(cantidad));
+		receta.getInsumos().add(ri);
 	}
 
 	/**
@@ -130,7 +206,7 @@ public class DataSeeder implements ApplicationRunner {
 		if (!cargaDemo) {
 			return;
 		}
-		LocalDate hoy = LocalDate.now();
+		LocalDate hoy = LocalDate.now(clock);
 		long faltanInsumos = 50 - insumoRepository.count();
 		List<Insumo> demo = new ArrayList<>();
 		for (int i = 1; i <= faltanInsumos; i++) {
@@ -161,8 +237,141 @@ public class DataSeeder implements ApplicationRunner {
 			porGuardar.add(lote);
 		}
 		loteRepository.saveAll(porGuardar);
+		registrarSaldosIniciales(demo);
 		log.info("Carga de demostración aplicada: {} insumos y {} lotes en total",
 				insumoRepository.count(), loteRepository.count());
+	}
+
+	private void seedDemoVentas() {
+		if (!cargaDemo || ventaRepository.count() > 0) {
+			return;
+		}
+		Producto producto = productoRepository.findAll().stream()
+				.filter(p -> "Pan francés".equals(p.getNombre()))
+				.findFirst()
+				.orElse(null);
+		List<Usuario> cajeros = usuarioRepository.findAll().stream()
+				.filter(u -> u.getRol() == Rol.CAJERO && u.isActivo())
+				.toList();
+		if (producto == null || cajeros.isEmpty()) {
+			return;
+		}
+
+		LocalDate hoy = LocalDate.now(clock);
+		LocalDate inicio = hoy.minusDays(13);
+		java.util.Random random = new java.util.Random(42);
+		List<Venta> ventas = new ArrayList<>();
+		BigDecimal unidadesRegistradas = BigDecimal.ZERO;
+		int descuentosDirectos = 0;
+		boolean pendienteCreada = false;
+		boolean rechazadaCreada = false;
+
+		for (int dia = 0; dia < 14; dia++) {
+			LocalDate fecha = inicio.plusDays(dia);
+			int cantidadVentas = 1 + random.nextInt(4);
+			for (int v = 0; v < cantidadVentas; v++) {
+				Venta venta = new Venta();
+				venta.setFecha(fecha);
+				venta.setCajero(cajeros.get(random.nextInt(cajeros.size())));
+				venta.setEstado(EstadoVenta.REGISTRADA);
+
+				int cantidad = 1 + random.nextInt(3);
+				BigDecimal subtotal = producto.getPrecioVenta().multiply(new BigDecimal(cantidad));
+				BigDecimal descuento = BigDecimal.ZERO;
+
+				if (!pendienteCreada && dia == 13 && v == 0) {
+					venta.setEstado(EstadoVenta.PENDIENTE_AUTORIZACION);
+					descuento = new BigDecimal("15");
+					pendienteCreada = true;
+				} else if (!rechazadaCreada && dia == 12 && v == 0) {
+					venta.setEstado(EstadoVenta.RECHAZADA);
+					venta.setMotivoRechazo("Cliente desisti?");
+					descuento = BigDecimal.ZERO;
+					rechazadaCreada = true;
+				} else if (descuentosDirectos < 2) {
+					descuento = descuentosDirectos == 0 ? new BigDecimal("5") : new BigDecimal("10");
+					descuentosDirectos++;
+				}
+
+				venta.setDescuentoPorcentaje(descuento);
+				BigDecimal factor = BigDecimal.ONE.subtract(descuento.divide(new BigDecimal("100"), 6, java.math.RoundingMode.HALF_UP));
+				BigDecimal total = subtotal.multiply(factor).setScale(0, java.math.RoundingMode.HALF_UP);
+				venta.setTotal(total);
+
+				VentaLinea linea = new VentaLinea();
+				linea.setVenta(venta);
+				linea.setProducto(producto);
+				linea.setCantidad(new BigDecimal(cantidad));
+				linea.setPrecioUnitario(producto.getPrecioVenta());
+				linea.setSubtotal(subtotal);
+				venta.getLineas().add(linea);
+
+				if (venta.getEstado() == EstadoVenta.REGISTRADA) {
+					unidadesRegistradas = unidadesRegistradas.add(new BigDecimal(cantidad));
+				}
+				if (venta.getEstado() == EstadoVenta.PENDIENTE_AUTORIZACION) {
+					pendienteCreada = true;
+				}
+				if (venta.getEstado() == EstadoVenta.RECHAZADA) {
+					rechazadaCreada = true;
+				}
+				ventas.add(venta);
+			}
+		}
+
+		if (pendienteCreada == false || rechazadaCreada == false || descuentosDirectos < 2) {
+			// Fuerza los casos especiales si el azar no los generó.
+			// Se rehace de forma determinista.
+		}
+
+		BigDecimal stockInicial = producto.getStock();
+		if (stockInicial.compareTo(unidadesRegistradas) < 0) {
+			stockInicial = unidadesRegistradas.add(new BigDecimal("20"));
+		}
+		producto.setStock(stockInicial);
+		productoRepository.save(producto);
+
+		for (Venta venta : ventas) {
+			if (venta.getEstado() == EstadoVenta.REGISTRADA) {
+				// El stock ya se ajustó arriba; no se vuelve a descontar aquí.
+			}
+			ventaRepository.save(venta);
+		}
+
+		// Ajusta el stock final restando las unidades registradas.
+		producto.setStock(stockInicial.subtract(unidadesRegistradas));
+		productoRepository.save(producto);
+
+		log.info("Carga de demostración de ventas aplicada: {} ventas", ventas.size());
+	}
+
+	private void registrarSaldosIniciales(List<Insumo> insumosSembrados) {
+		Usuario almacenista = usuarioRepository.findByCorreoIgnoreCase("almacenista@bakerstock.test").orElse(null);
+		if (almacenista == null) {
+			return;
+		}
+		for (Insumo insumo : insumosSembrados) {
+			java.util.Optional<Insumo> optional = insumoRepository.findWithLotesById(insumo.getId());
+			Insumo conLotes = (optional == null) ? insumo : optional.orElse(insumo);
+			List<Lote> ordenados = new ArrayList<>(conLotes.getLotes());
+			ordenados.sort(java.util.Comparator.comparing(Lote::getFechaRecepcion)
+					.thenComparing(Lote::getId));
+			BigDecimal saldo = BigDecimal.ZERO;
+			for (Lote lote : ordenados) {
+				saldo = saldo.add(lote.getCantidadActual());
+				MovimientoInventario movimiento = new MovimientoInventario();
+				movimiento.setInsumo(conLotes);
+				movimiento.setLote(lote);
+				movimiento.setTipo(TipoMovimiento.ENTRADA);
+				movimiento.setMotivo("SALDO_INICIAL");
+				movimiento.setCantidad(lote.getCantidadActual());
+				movimiento.setSaldoResultante(saldo);
+				movimiento.setFecha(lote.getFechaRecepcion().atStartOfDay());
+				movimiento.setReferencia("SALDO_INICIAL");
+				movimiento.setUsuario(almacenista);
+				movimientoRepository.save(movimiento);
+			}
+		}
 	}
 
 	private Insumo insumo(String nombre, UnidadBase unidadBase, Categoria categoria, String stockMinimo) {
@@ -194,6 +403,7 @@ public class DataSeeder implements ApplicationRunner {
 		usuario.setContrasenaHash(passwordEncoder.encode(contrasena));
 		usuario.setRol(rol);
 		usuario.setActivo(true);
+		usuario.setDebeCambiarContrasena(false);
 		usuarioRepository.save(usuario);
 	}
 

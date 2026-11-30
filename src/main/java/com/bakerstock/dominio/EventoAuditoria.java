@@ -81,7 +81,7 @@ public class EventoAuditoria {
 	@PrePersist
 	void asignarFechaHora() {
 		if (fechaHora == null) {
-			fechaHora = LocalDateTime.now();
+			fechaHora = LocalDateTime.now(java.time.ZoneId.of("America/Bogota"));
 		}
 	}
 

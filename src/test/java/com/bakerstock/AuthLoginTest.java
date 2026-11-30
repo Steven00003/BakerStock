@@ -75,7 +75,7 @@ class AuthLoginTest {
 				.andExpect(redirectedUrl("/login?error"));
 		mockMvc.perform(get("/login").param("error", ""))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Correo o contraseña incorrectos")));
+				.andExpect(content().string(containsString("Correo o contraseña incorrectos. Revisa el correo y vuelve a escribir la contraseña.")));
 		assertThat(auditoria.findByUsuarioCorreoAndAccion(correo, AccionAuditoria.LOGIN_FALLIDO)).isNotEmpty();
 	}
 
@@ -88,7 +88,7 @@ class AuthLoginTest {
 				.andExpect(redirectedUrl("/login?error"));
 		mockMvc.perform(get("/login").param("error", ""))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Correo o contraseña incorrectos")));
+				.andExpect(content().string(containsString("Correo o contraseña incorrectos. Revisa el correo y vuelve a escribir la contraseña.")));
 	}
 
 	@Test
@@ -100,7 +100,7 @@ class AuthLoginTest {
 				.andExpect(redirectedUrl("/login?error"));
 		mockMvc.perform(get("/login").param("error", ""))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Correo o contraseña incorrectos")));
+				.andExpect(content().string(containsString("Correo o contraseña incorrectos. Revisa el correo y vuelve a escribir la contraseña.")));
 		assertThat(auditoria.findByUsuarioCorreoAndAccion(correo, AccionAuditoria.LOGIN_FALLIDO)).isNotEmpty();
 	}
 

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Inventario valorizado — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<div class="print-header">
+		<strong>BakerStock</strong> — Inventario valorizado
+		<div>Fecha: <span th:text="${hoy}">2026-01-01</span></div>
+		<div>Usuario: <span sec:authentication="name">usuario</span></div>
+	</div>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-cash-stack" aria-hidden="true"></i>
+					Inventario valorizado
+				</span>
+				<h1 class="titulo-pagina">Inventario valorizado</h1>
+				<p class="texto-pagina">
+					Stock utilizable, costo promedio ponderado y valor total.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/inventario/valorizado.csv}">
+					<i class="bi bi-download" aria-hidden="true"></i>
+					Exportar CSV
+				</a>
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+					<i class="bi bi-printer" aria-hidden="true"></i>
+					Imprimir
+				</button>
+			</div>
+		</header>
+
+		<div class="rejilla-resumen">
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Valor total del inventario</div>
+				<div class="tarjeta-stock__valor" th:text="${@dinero.pesos(total)}">0</div>
+			</article>
+		</div>
+
+		<form method="get" th:action="@{/inventario/valorizado}" class="buscador" role="search">
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="q">Buscar</label>
+				<input type="search" class="form-control" id="q" name="q" th:value="${q}" placeholder="Buscar por nombre…">
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="categoria">Categoría</label>
+				<select class="form-select" id="categoria" name="categoria">
+					<option value="">Todas las categorías</option>
+					<option th:each="c : ${categorias}" th:value="${c}" th:text="${c}" th:selected="${c.name() == categoria}"></option>
+				</select>
+			</div>
+			<button type="submit" class="btn btn-outline-secondary">
+				<i class="bi bi-funnel" aria-hidden="true"></i>
+				Filtrar
+			</button>
+		</form>
+
+		<div class="estado-vacio" th:if="${filas.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay inventario valorizado</h2>
+			<p class="texto-pagina">No hay insumos con lotes vigentes.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${filas.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Insumo</th>
+							<th scope="col">Categoría</th>
+							<th scope="col">Stock utilizable</th>
+							<th scope="col">Costo promedio</th>
+							<th scope="col">Valor total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="fila : ${filas}">
+							<td th:text="${fila.insumo().nombre}">Insumo</td>
+							<td th:text="${fila.insumo().categoria}">Categoría</td>
+							<td th:text="${fila.stock().stripTrailingZeros().toPlainString()}">0</td>
+							<td th:text="${@dinero.costo(fila.costoPromedio())}">0</td>
+							<td th:text="${@dinero.pesos(fila.valor())}">0</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

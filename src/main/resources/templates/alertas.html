@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Alertas — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-bell" aria-hidden="true"></i>
+					Alertas
+				</span>
+				<h1 class="titulo-pagina">Alertas</h1>
+				<p class="texto-pagina">
+					Stock bajo y lotes próximos a vencer según tu rol.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones" sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+				<a class="btn btn-outline-secondary" th:href="@{/compras/sugerida}">
+					<i class="bi bi-cart-plus" aria-hidden="true"></i>
+					Compra sugerida
+				</a>
+			</div>
+		</header>
+
+		<div class="rejilla-resumen">
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Stock bajo</div>
+				<div class="tarjeta-stock__valor" th:text="${cajero ? 0 : stockBajo.size()}">0</div>
+			</article>
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Por vencer</div>
+				<div class="tarjeta-stock__valor" th:text="${cajero ? 0 : porVencer.size()}">0</div>
+			</article>
+			<article class="tarjeta-stock">
+				<div class="tarjeta-stock__etiqueta">Productos críticos</div>
+				<div class="tarjeta-stock__valor" th:text="${cajero ? productosBajos.size() : 0}">0</div>
+			</article>
+		</div>
+
+		<div class="estado-vacio" th:if="${cajero and productosBajos.isEmpty() and stockBajo.isEmpty() and porVencer.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay alertas</h2>
+			<p class="texto-pagina">No hay alertas para tu rol en este momento.</p>
+		</div>
+
+		<div class="estado-vacio" th:if="${!cajero and stockBajo.isEmpty() and porVencer.isEmpty() and insumosCobertura.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay alertas</h2>
+			<p class="texto-pagina">No hay alertas para tu rol en este momento.</p>
+		</div>
+
+		<section th:if="${!cajero and !stockBajo.isEmpty()}">
+			<h2 class="panel__titulo">Insumos con stock bajo</h2>
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Stock disponible</th>
+								<th scope="col">Mínimo</th>
+								<th scope="col">Faltante</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="insumo : ${stockBajo}">
+								<td>
+									<a th:href="@{'/insumos/' + ${insumo.id}}" th:text="${insumo.nombre}">Insumo</a>
+								</td>
+								<td th:text="${insumo.stockUtilizable(hoy).stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${insumo.stockMinimo.stripTrailingZeros().toPlainString()}">0</td>
+								<td>
+									<span class="chip chip--rojo"
+											th:if="${insumo.stockUtilizable(hoy).compareTo(T(java.math.BigDecimal).ZERO) == 0}">
+										Crítico
+									</span>
+									<span class="chip chip--ambar" th:unless="${insumo.stockUtilizable(hoy).compareTo(T(java.math.BigDecimal).ZERO) == 0}">
+										Bajo
+									</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<section th:if="${!cajero and !insumosCobertura.isEmpty()}">
+			<h2 class="panel__titulo">Cobertura de insumos</h2>
+			<p class="texto-pagina">Días que alcanza el stock utilizable con el consumo de los últimos 30 días.</p>
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Cobertura</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="insumo : ${insumosCobertura}" th:with="cobertura=${coberturas[insumo.id]}">
+								<td>
+									<a th:href="@{'/insumos/' + ${insumo.id}}" th:text="${insumo.nombre}">Insumo</a>
+								</td>
+								<td th:with="texto=${cobertura != null ? cobertura.texto : 'Sin consumo reciente'}">
+									<span th:class="'chip ' + ${cobertura != null ? cobertura.claseChip : 'chip--neutro'}"
+											th:text="${texto}">Sin consumo reciente</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<section th:if="${!cajero and !porVencer.isEmpty()}">
+			<h2 class="panel__titulo">
+				Lotes por vencer
+				<a class="btn-accion" sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA', 'COMPRADOR')"
+						th:href="@{/lotes/calendario}">Calendario</a>
+			</h2>
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Lote</th>
+								<th scope="col">Vencimiento</th>
+								<th scope="col">Días restantes</th>
+								<th scope="col">Cantidad</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="lote : ${porVencer}">
+								<td>
+									<a th:href="@{'/insumos/' + ${lote.insumo.id}}" th:text="${lote.insumo.nombre}">Insumo</a>
+								</td>
+								<td th:text="${lote.numeroLote}">L-000</td>
+								<td th:text="${lote.fechaVencimiento}">2026-01-01</td>
+								<td>
+									<span class="chip chip--rojo" th:if="${T(java.time.temporal.ChronoUnit).DAYS.between(hoy, lote.fechaVencimiento) <= 1}">Crítico</span>
+									<span class="chip chip--ambar" th:unless="${T(java.time.temporal.ChronoUnit).DAYS.between(hoy, lote.fechaVencimiento) <= 1}">Por vencer</span>
+									<span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(hoy, lote.fechaVencimiento)}">0</span>
+								</td>
+								<td th:text="${lote.cantidadActual.stripTrailingZeros().toPlainString()}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<section th:if="${cajero}">
+			<h2 class="panel__titulo">Productos terminados críticos</h2>
+			<div class="estado-vacio" th:if="${productosBajos.isEmpty()}">
+				<div th:replace="~{fragmentos/visual :: vacio}"></div>
+				<h2 class="estado-vacio__titulo">No hay alertas</h2>
+				<p class="texto-pagina">No hay productos terminados con stock crítico.</p>
+			</div>
+			<div class="panel-tabla" th:unless="${productosBajos.isEmpty()}">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Producto</th>
+								<th scope="col">Stock</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="producto : ${productosBajos}">
+								<td th:text="${producto.nombre}">Producto</td>
+								<td th:text="${producto.stock.stripTrailingZeros().toPlainString()}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<section th:if="${!productosSinPrecio.isEmpty()}">
+			<h2 class="panel__titulo">Productos con stock y sin precio</h2>
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Producto</th>
+								<th scope="col">Stock</th>
+								<th scope="col">Acción</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="producto : ${productosSinPrecio}">
+								<td th:text="${producto.nombre}">Producto</td>
+								<td th:text="${T(com.bakerstock.web.FormatoCantidad).numero(producto.stock)}">0</td>
+								<td>
+									<a sec:authorize="hasRole('ADMINISTRADOR')" class="btn-accion"
+											th:href="@{'/productos/' + ${producto.id} + '/precio'}">Fijar precio</a>
+									<span sec:authorize="!hasRole('ADMINISTRADOR')">Sin precio: el Administrador debe fijarlo</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

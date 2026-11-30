@@ -1,20 +1,522 @@
-<nav th:fragment="menu" class="navbar navbar-dark bg-dark">
-	<div class="container">
-		<span class="navbar-brand">BakerStock</span>
-		<ul class="navbar-nav flex-row gap-3 me-auto mb-0">
-			<li class="nav-item"><a class="nav-link" th:href="@{/}">Inicio</a></li>
-			<li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
-				<a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a>
-			</li>
-			<li class="nav-item" sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
-				<a class="nav-link" th:href="@{/proveedores}">Proveedores</a>
-			</li>
-			<li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR', 'ALMACENISTA', 'PANADERO')">
-				<a class="nav-link" th:href="@{/insumos}">Insumos</a>
-			</li>
-		</ul>
-		<form th:action="@{/logout}" method="post" class="mb-0">
-			<button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-		</form>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<body>
+
+<!-- Estructura compartida de las páginas autenticadas: barra lateral y barra superior. -->
+<div th:fragment="menu" class="layout-chrome" data-layout>
+	<aside class="barra-lateral" data-sidebar aria-label="Navegación principal">
+		<div class="barra-lateral__cabecera">
+			<a th:replace="~{fragmentos/visual :: marca}"></a>
+			<button type="button" class="barra-lateral__colapsar" data-sidebar-toggle
+					aria-label="Colapsar menú" aria-expanded="true" title="Colapsar menú">
+				<i class="bi bi-chevron-left" aria-hidden="true"></i>
+			</button>
+		</div>
+
+		<nav class="barra-lateral__nav" aria-label="Menú principal">
+			<section class="menu-seccion" data-seccion="inicio"
+					th:with="activo=${rutaActual == '/' or rutaActual == '/alertas'}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-inicio" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-house-door" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Inicio</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-inicio" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li>
+						<a class="menu-enlace" data-ruta="/" th:href="@{/}" title="Dashboard"
+								th:attr="aria-current=${rutaActual == '/' ? 'page' : null}"
+								th:classappend="${rutaActual == '/'} ? 'menu-enlace--activo'">
+							<i class="bi bi-speedometer2" aria-hidden="true"></i>
+							<span>Dashboard</span>
+						</a>
+					</li>
+					<li>
+						<a class="menu-enlace" data-ruta="/alertas" th:href="@{/alertas}" title="Alertas"
+								th:attr="aria-current=${rutaActual == '/alertas' ? 'page' : null}"
+								th:classappend="${rutaActual == '/alertas'} ? 'menu-enlace--activo'">
+							<i class="bi bi-bell" aria-hidden="true"></i>
+							<span>Alertas</span>
+							<span class="badge text-bg-danger ms-auto" th:if="${alertasCount != null and alertasCount > 0}"
+									th:text="${alertasCount}">0</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+
+			<a class="menu-enlace menu-enlace--directo" data-ruta="/insumos" th:href="@{/insumos}" title="Insumos"
+					sec:authorize="hasRole('PANADERO')"
+					th:attr="aria-current=${#strings.startsWith(rutaActual, '/insumos')} ? 'page' : null"
+					th:classappend="${#strings.startsWith(rutaActual, '/insumos')} ? 'menu-enlace--activo'">
+				<i class="bi bi-basket2" aria-hidden="true"></i>
+				<span>Insumos</span>
+			</a>
+			<section class="menu-seccion" data-seccion="inventario"
+					th:with="activo=${#strings.startsWith(rutaActual, '/insumos') or #strings.startsWith(rutaActual, '/lotes') or #strings.startsWith(rutaActual, '/inventario')}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'"
+					sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA', 'COMPRADOR')">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-inventario" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-basket2" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Inventario</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-inventario" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR', 'ALMACENISTA', 'PANADERO')">
+						<a class="menu-enlace" data-ruta="/insumos" th:href="@{/insumos}" title="Insumos"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/insumos')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/insumos')} ? 'menu-enlace--activo'">
+							<i class="bi bi-basket2" aria-hidden="true"></i>
+							<span>Insumos</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('ALMACENISTA', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/lotes/vencidos" th:href="@{/lotes/vencidos}" title="Lotes vencidos"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/lotes')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/lotes')} ? 'menu-enlace--activo'">
+							<i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+							<span>Lotes vencidos</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA', 'COMPRADOR')">
+						<a class="menu-enlace" data-ruta="/lotes/calendario" th:href="@{/lotes/calendario}" title="Calendario"
+								th:attr="aria-current=${rutaActual == '/lotes/calendario'} ? 'page' : null"
+								th:classappend="${rutaActual == '/lotes/calendario'} ? 'menu-enlace--activo'">
+							<i class="bi bi-calendar3" aria-hidden="true"></i>
+							<span>Calendario</span>
+						</a>
+					</li>
+					<li sec:authorize="hasRole('ALMACENISTA')">
+						<a class="menu-enlace" data-ruta="/inventario/conteos" th:href="@{/inventario/conteos}" title="Conteos"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/inventario/conteos')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/inventario/conteos')} ? 'menu-enlace--activo'">
+							<i class="bi bi-clipboard-check" aria-hidden="true"></i>
+							<span>Conteos</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('ALMACENISTA', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/inventario/valorizado" th:href="@{/inventario/valorizado}" title="Inventario valorizado"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/inventario/valorizado')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/inventario/valorizado')} ? 'menu-enlace--activo'">
+							<i class="bi bi-cash-stack" aria-hidden="true"></i>
+							<span>Inventario valorizado</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+
+			<a class="menu-enlace menu-enlace--directo" data-ruta="/compras/por-recibir" th:href="@{/compras/por-recibir}" title="Órdenes por recibir"
+					sec:authorize="hasRole('ALMACENISTA') and !hasAnyRole('COMPRADOR', 'ADMINISTRADOR')"
+					th:attr="aria-current=${#strings.startsWith(rutaActual, '/compras/por-recibir')} ? 'page' : null"
+					th:classappend="${#strings.startsWith(rutaActual, '/compras/por-recibir')} ? 'menu-enlace--activo'">
+				<i class="bi bi-box-seam" aria-hidden="true"></i>
+				<span>Órdenes por recibir</span>
+				<span class="badge text-bg-danger ms-auto" th:if="${ordenesPorRecibirCount != null and ordenesPorRecibirCount > 0}"
+						th:text="${ordenesPorRecibirCount}">0</span>
+			</a>
+			<section class="menu-seccion" data-seccion="compras"
+					th:with="activo=${#strings.startsWith(rutaActual, '/proveedores') or #strings.startsWith(rutaActual, '/compras')}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'"
+					sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-compras" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-truck" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Compras</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-compras" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/proveedores" th:href="@{/proveedores}" title="Proveedores"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/proveedores')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/proveedores')} ? 'menu-enlace--activo'">
+							<i class="bi bi-truck" aria-hidden="true"></i>
+							<span>Proveedores</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/compras/sugerida" th:href="@{/compras/sugerida}" title="Compra sugerida"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/compras/sugerida')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/compras/sugerida')} ? 'menu-enlace--activo'">
+							<i class="bi bi-cart-plus" aria-hidden="true"></i>
+							<span>Compra sugerida</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('COMPRADOR', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/compras" th:href="@{/compras}" title="Órdenes de compra"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/compras') and !#strings.startsWith(rutaActual, '/compras/sugerida')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/compras') and !#strings.startsWith(rutaActual, '/compras/sugerida')} ? 'menu-enlace--activo'">
+							<i class="bi bi-receipt" aria-hidden="true"></i>
+							<span>Órdenes de compra</span>
+						</a>
+					</li>
+					<li sec:authorize="hasRole('ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/compras/por-autorizar" th:href="@{/compras/por-autorizar}" title="Órdenes por autorizar"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/compras/por-autorizar')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/compras/por-autorizar')} ? 'menu-enlace--activo'">
+							<i class="bi bi-check2-circle" aria-hidden="true"></i>
+							<span>Órdenes por autorizar</span>
+							<span class="badge text-bg-danger ms-auto" th:if="${ordenesPendientesCount != null and ordenesPendientesCount > 0}"
+									th:text="${ordenesPendientesCount}">0</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+
+			<section class="menu-seccion" data-seccion="produccion"
+					th:with="activo=${#strings.startsWith(rutaActual, '/recetas') or #strings.startsWith(rutaActual, '/produccion')}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'"
+					sec:authorize="hasAnyRole('PANADERO', 'ADMINISTRADOR')">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-produccion" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-gear" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Producción</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-produccion" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li sec:authorize="hasAnyRole('PANADERO', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/recetas" th:href="@{/recetas}" title="Recetas"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/recetas')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/recetas')} ? 'menu-enlace--activo'">
+							<i class="bi bi-journal-text" aria-hidden="true"></i>
+							<span>Recetas</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('PANADERO', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/produccion" th:href="@{/produccion}" title="Producciones"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/produccion')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/produccion')} ? 'menu-enlace--activo'">
+							<i class="bi bi-gear" aria-hidden="true"></i>
+							<span>Producciones</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+
+			<a class="menu-enlace menu-enlace--directo" data-ruta="/productos" th:href="@{/productos}" title="Productos"
+					sec:authorize="hasRole('PANADERO') and !hasAnyRole('ADMINISTRADOR', 'CAJERO')"
+					th:attr="aria-current=${#strings.startsWith(rutaActual, '/productos')} ? 'page' : null"
+					th:classappend="${#strings.startsWith(rutaActual, '/productos')} ? 'menu-enlace--activo'">
+				<i class="bi bi-box" aria-hidden="true"></i>
+				<span>Productos</span>
+			</a>
+			<section class="menu-seccion" data-seccion="ventas"
+					th:with="activo=${#strings.startsWith(rutaActual, '/productos') or #strings.startsWith(rutaActual, '/ventas')}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'"
+					sec:authorize="hasAnyRole('ADMINISTRADOR', 'CAJERO')">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-ventas" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Ventas</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-ventas" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO', 'CAJERO')">
+						<a class="menu-enlace" data-ruta="/productos" th:href="@{/productos}" title="Productos"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/productos')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/productos')} ? 'menu-enlace--activo'">
+							<i class="bi bi-box" aria-hidden="true"></i>
+							<span>Productos</span>
+						</a>
+					</li>
+					<li sec:authorize="hasAnyRole('CAJERO', 'ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/ventas" th:href="@{/ventas}" title="Ventas"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/ventas') and !#strings.startsWith(rutaActual, '/ventas/pendientes')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/ventas') and !#strings.startsWith(rutaActual, '/ventas/pendientes')} ? 'menu-enlace--activo'">
+							<i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+							<span>Ventas</span>
+						</a>
+					</li>
+					<li sec:authorize="hasRole('ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/ventas/pendientes" th:href="@{/ventas/pendientes}" title="Ventas pendientes"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/ventas/pendientes')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/ventas/pendientes')} ? 'menu-enlace--activo'">
+							<i class="bi bi-hourglass-split" aria-hidden="true"></i>
+							<span>Ventas pendientes</span>
+							<span class="badge text-bg-warning ms-auto" th:if="${ventasPendientesCount != null and ventasPendientesCount > 0}"
+									th:text="${ventasPendientesCount}">0</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+
+			<section class="menu-seccion" data-seccion="administracion"
+					th:with="activo=${#strings.startsWith(rutaActual, '/admin/usuarios') or #strings.startsWith(rutaActual, '/auditoria')}"
+					th:classappend="${activo} ? 'menu-seccion--abierta'"
+					th:attr="aria-expanded=${activo} ? 'true' : 'false'"
+					sec:authorize="hasRole('ADMINISTRADOR')">
+				<button type="button" class="menu-seccion__titulo" data-seccion-toggle
+						aria-controls="seccion-administracion" th:attr="aria-expanded=${activo} ? 'true' : 'false'">
+					<i class="bi bi-shield-lock" aria-hidden="true"></i>
+					<span class="menu-seccion__nombre">Administración</span>
+					<i class="bi bi-chevron-down menu-seccion__flecha" aria-hidden="true"></i>
+				</button>
+				<ul class="menu-seccion__lista" id="seccion-administracion" th:attr="hidden=${!activo} ? 'hidden' : null">
+					<li sec:authorize="hasRole('ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/admin/usuarios" th:href="@{/admin/usuarios}" title="Usuarios"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/admin/usuarios')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/admin/usuarios')} ? 'menu-enlace--activo'">
+							<i class="bi bi-people" aria-hidden="true"></i>
+							<span>Usuarios</span>
+						</a>
+					</li>
+					<li sec:authorize="hasRole('ADMINISTRADOR')">
+						<a class="menu-enlace" data-ruta="/auditoria" th:href="@{/auditoria}" title="Auditoría"
+								th:attr="aria-current=${#strings.startsWith(rutaActual, '/auditoria')} ? 'page' : null"
+								th:classappend="${#strings.startsWith(rutaActual, '/auditoria')} ? 'menu-enlace--activo'">
+							<i class="bi bi-journal-text" aria-hidden="true"></i>
+							<span>Auditoría</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+		</nav>
+
+		<div class="barra-lateral__pie">
+			<a class="menu-enlace" data-ruta="/perfil" th:href="@{/perfil}" title="Mi perfil"
+					th:attr="aria-current=${#strings.startsWith(rutaActual, '/perfil')} ? 'page' : null"
+					th:classappend="${#strings.startsWith(rutaActual, '/perfil')} ? 'menu-enlace--activo'">
+				<i class="bi bi-person-circle" aria-hidden="true"></i>
+				<span>Mi perfil</span>
+			</a>
+		</div>
+	</aside>
+
+	<div class="capa-lateral" data-sidebar-overlay hidden></div>
+
+	<header class="barra-superior" role="banner">
+		<button type="button" class="barra-superior__hamburguesa" data-sidebar-mobile-toggle
+				aria-label="Abrir menú" aria-expanded="false" aria-controls="barra-lateral">
+			<i class="bi bi-list" aria-hidden="true"></i>
+		</button>
+		<div class="barra-superior__titulo" data-titulo-seccion>Inicio</div>
+		<div class="barra-superior__acciones">
+			<button type="button" class="barra-superior__buscar" data-busqueda-abrir
+					aria-label="Abrir búsqueda rápida" title="Búsqueda rápida (Ctrl+K)">
+				<i class="bi bi-search" aria-hidden="true"></i>
+				<span class="barra-superior__buscar-texto">Buscar</span>
+			</button>
+			<a class="campana" th:href="@{/alertas}" aria-label="Alertas">
+				<i class="bi bi-bell" aria-hidden="true"></i>
+				<span class="badge text-bg-danger" th:if="${alertasCount != null and alertasCount > 0}"
+						th:text="${alertasCount}">0</span>
+			</a>
+			<button th:replace="~{fragmentos/comunes :: temaToggle}"></button>
+			<details class="menu-usuario">
+				<summary class="menu-usuario__resumen">
+					<i class="bi bi-person-circle" aria-hidden="true"></i>
+					<span sec:authentication="name">usuario</span>
+				</summary>
+				<div class="menu-usuario__panel">
+					<span class="menu-usuario__rol" sec:authentication="principal.authorities">rol</span>
+					<a th:href="@{/perfil}">Mi perfil</a>
+					<form th:action="@{/logout}" method="post" class="m-0">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						<button type="submit" class="btn btn-salir">Cerrar sesión</button>
+					</form>
+				</div>
+			</details>
+		</div>
+	</header>
+
+	<div class="paleta-busqueda" data-busqueda-paleta hidden
+			th:attr="data-busca-insumos=${#authorization.expression('hasRole(''CAJERO'')')} ? 'false' : 'true'">
+		<span data-busca-insumos="false" sec:authorize="hasRole('CAJERO')" hidden></span>
+		<span data-busqueda-solo-pantallas sec:authorize="hasRole('CAJERO')" hidden></span>
+		<div class="paleta-busqueda__fondo" data-busqueda-cerrar aria-hidden="true"></div>
+		<div class="paleta-busqueda__dialogo" role="dialog" aria-modal="true"
+				aria-labelledby="titulo-paleta-busqueda">
+			<div class="paleta-busqueda__cabecera">
+				<i class="bi bi-search" aria-hidden="true"></i>
+				<h2 id="titulo-paleta-busqueda" class="solo-lectores">Búsqueda rápida</h2>
+				<input type="search" class="paleta-busqueda__campo" data-busqueda-input
+						placeholder="Buscar pantallas o insumos…" autocomplete="off"
+						aria-controls="resultados-paleta" aria-describedby="estado-paleta-busqueda">
+				<button type="button" class="paleta-busqueda__cerrar" data-busqueda-cerrar
+						aria-label="Cerrar búsqueda">
+					<i class="bi bi-x-lg" aria-hidden="true"></i>
+				</button>
+			</div>
+			<p class="paleta-busqueda__estado" id="estado-paleta-busqueda" data-busqueda-estado
+					aria-live="polite">Escribe al menos 2 caracteres para buscar insumos.</p>
+			<ul class="paleta-busqueda__lista" id="resultados-paleta" data-busqueda-resultados
+					role="listbox" aria-label="Resultados de búsqueda">
+				<li data-busqueda-opcion>
+					<a href="#" th:href="@{/}" data-ruta="/">
+						<i class="bi bi-speedometer2" aria-hidden="true"></i>
+						<span>Dashboard</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion>
+					<a href="#" th:href="@{/alertas}" data-ruta="/alertas">
+						<i class="bi bi-bell" aria-hidden="true"></i>
+						<span>Alertas</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR', 'ALMACENISTA', 'PANADERO')">
+					<a href="#" th:href="@{/insumos}" data-ruta="/insumos">
+						<i class="bi bi-basket2" aria-hidden="true"></i>
+						<span>Insumos</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')">
+					<a href="#" th:href="@{/lotes/vencidos}" data-ruta="/lotes/vencidos">
+						<i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+						<span>Lotes vencidos</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA', 'COMPRADOR')">
+					<a href="#" th:href="@{/lotes/calendario}" data-ruta="/lotes/calendario">
+						<i class="bi bi-calendar3" aria-hidden="true"></i>
+						<span>Calendario</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ALMACENISTA')">
+					<a href="#" th:href="@{/inventario/conteos}" data-ruta="/inventario/conteos">
+						<i class="bi bi-clipboard-check" aria-hidden="true"></i>
+						<span>Conteos</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')">
+					<a href="#" th:href="@{/inventario/valorizado}" data-ruta="/inventario/valorizado">
+						<i class="bi bi-cash-stack" aria-hidden="true"></i>
+						<span>Inventario valorizado</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ALMACENISTA')">
+					<a href="#" th:href="@{/compras/por-recibir}" data-ruta="/compras/por-recibir">
+						<i class="bi bi-box-seam" aria-hidden="true"></i>
+						<span>Órdenes por recibir</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR')">
+					<a href="#" th:href="@{/proveedores}" data-ruta="/proveedores">
+						<i class="bi bi-truck" aria-hidden="true"></i>
+						<span>Proveedores</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR')">
+					<a href="#" th:href="@{/compras/sugerida}" data-ruta="/compras/sugerida">
+						<i class="bi bi-cart-plus" aria-hidden="true"></i>
+						<span>Compra sugerida</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR')">
+					<a href="#" th:href="@{/compras}" data-ruta="/compras">
+						<i class="bi bi-receipt" aria-hidden="true"></i>
+						<span>Órdenes de compra</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ADMINISTRADOR')">
+					<a href="#" th:href="@{/compras/por-autorizar}" data-ruta="/compras/por-autorizar">
+						<i class="bi bi-check2-circle" aria-hidden="true"></i>
+						<span>Órdenes por autorizar</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')">
+					<a href="#" th:href="@{/recetas}" data-ruta="/recetas">
+						<i class="bi bi-journal-text" aria-hidden="true"></i>
+						<span>Recetas</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')">
+					<a href="#" th:href="@{/produccion}" data-ruta="/produccion">
+						<i class="bi bi-gear" aria-hidden="true"></i>
+						<span>Producciones</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO', 'CAJERO')">
+					<a href="#" th:href="@{/productos}" data-ruta="/productos">
+						<i class="bi bi-box" aria-hidden="true"></i>
+						<span>Productos</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasAnyRole('ADMINISTRADOR', 'CAJERO')">
+					<a href="#" th:href="@{/ventas}" data-ruta="/ventas">
+						<i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+						<span>Ventas</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ADMINISTRADOR')">
+					<a href="#" th:href="@{/ventas/pendientes}" data-ruta="/ventas/pendientes">
+						<i class="bi bi-hourglass-split" aria-hidden="true"></i>
+						<span>Ventas pendientes</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ADMINISTRADOR')">
+					<a href="#" th:href="@{/admin/usuarios}" data-ruta="/admin/usuarios">
+						<i class="bi bi-people" aria-hidden="true"></i>
+						<span>Usuarios</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion sec:authorize="hasRole('ADMINISTRADOR')">
+					<a href="#" th:href="@{/auditoria}" data-ruta="/auditoria">
+						<i class="bi bi-journal-text" aria-hidden="true"></i>
+						<span>Auditoría</span>
+					</a>
+				</li>
+				<li data-busqueda-opcion>
+					<a href="#" th:href="@{/perfil}" data-ruta="/perfil">
+						<i class="bi bi-person-circle" aria-hidden="true"></i>
+						<span>Mi perfil</span>
+					</a>
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>
+
+<!-- Barra pública de la página de aterrizaje. -->
+<nav th:fragment="menuPublico" class="barra-sitio barra-sitio--publica" data-menu>
+	<div class="contenedor barra-sitio__interior">
+		<a th:replace="~{fragmentos/visual :: marca}"></a>
+
+		<button type="button" class="menu-boton" data-menu-toggle aria-controls="menu-publico"
+				aria-expanded="false">
+			<i class="bi bi-list" aria-hidden="true"></i>
+			<span class="solo-lectores">Abrir menú</span>
+		</button>
+
+		<div class="menu-panel" id="menu-publico">
+			<ul class="menu-lista menu-lista--publica">
+				<li><a class="menu-enlace" href="#beneficios">Beneficios</a></li>
+				<li><a class="menu-enlace" href="#como-funciona">Cómo funciona</a></li>
+			</ul>
+			<div class="menu-acciones">
+				<button th:replace="~{fragmentos/comunes :: temaToggle}"></button>
+				<a class="btn btn-primary btn-sm btn-brillo" th:href="@{/login}">
+					<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+					<span>Iniciar sesión</span>
+				</a>
+			</div>
+		</div>
 	</div>
 </nav>
+
+<!-- Pie compartido por todas las pantallas. -->
+<footer th:fragment="pie" class="pie-sitio">
+	<div class="contenedor pie-sitio__interior">
+		<div class="pie-sitio__marca">
+			<a th:replace="~{fragmentos/visual :: marca}"></a>
+			<p>Inventario con alma de panadería: cada ingrediente, lote y movimiento en su lugar.</p>
+		</div>
+		<div class="pie-sitio__creditos">
+			<span class="pie-sitio__etiqueta">Proyecto académico</span>
+			<span>Programación en Java · UTS</span>
+			<span>Ana Sofía Gómez Arguello · David Steven Patiño Rueda</span>
+		</div>
+	</div>
+	<div class="contenedor pie-sitio__base">
+		<span>© 2026 BakerStock</span>
+		<span>Hecho con harina, datos y buenas prácticas.</span>
+	</div>
+</footer>
+
+</body>
+</html>

@@ -1,16 +1,29 @@
-# Etapa 1: compilación
-FROM maven:3.9-eclipse-temurin-21 AS build
+# Etapa de construcción
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
+
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN ./mvnw -q dependency:go-offline
-COPY src src
-RUN ./mvnw -q package -DskipTests
+RUN chmod +x mvnw
+RUN ./mvnw -q -DskipTests dependency:go-offline
 
-# Etapa 2: ejecución (Render inyecta PORT; el perfil cloud lo lee)
+COPY src src
+RUN ./mvnw -q -DskipTests package
+
+# Etapa de ejecución
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-ENV SPRING_PROFILES_ACTIVE=cloud
+
+ENV TZ=America/Bogota
+RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime && echo ${TZ} > /etc/timezone
+
+RUN useradd --create-home --uid 10001 bakerstock
+USER bakerstock
+
+COPY --from=build /app/target/*.jar /app/app.jar
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-Duser.timezone=America/Bogota", "-jar", "app.jar"]
+
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k -Duser.timezone=America/Bogota"
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

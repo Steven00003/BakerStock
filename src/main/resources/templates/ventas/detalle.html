@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Detalle de venta — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<div class="print-header">
+		<strong>BakerStock</strong> — Detalle de venta
+		<div>Fecha: <span th:text="${hoy}">2026-01-01</span></div>
+		<div>Usuario: <span sec:authentication="name">usuario</span></div>
+	</div>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+					Ventas
+				</span>
+				<h1 class="titulo-pagina">Venta</h1>
+				<p class="texto-pagina">
+					Detalle de la venta registrada.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+					<i class="bi bi-printer" aria-hidden="true"></i>
+					Imprimir
+				</button>
+				<a class="btn btn-outline-secondary" data-imprimir-ticket
+						th:href="@{/ventas/{id}/ticket(id=${venta.id})}" target="_blank" rel="noopener">
+					<i class="bi bi-receipt" aria-hidden="true"></i>
+					Imprimir ticket
+				</a>
+				<a class="btn btn-outline-secondary" th:href="@{/ventas}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<dl class="row">
+				<dt class="col-sm-3">Fecha</dt>
+				<dd class="col-sm-9" th:text="${venta.fecha}">2026-01-01</dd>
+				<dt class="col-sm-3">Cajero</dt>
+				<dd class="col-sm-9" th:text="${venta.cajero.correo}">correo</dd>
+				<dt class="col-sm-3">Estado</dt>
+				<dd class="col-sm-9" th:text="${venta.estado}">REGISTRADA</dd>
+				<dt class="col-sm-3">Descuento</dt>
+				<dd class="col-sm-9" th:text="${venta.descuentoPorcentaje.stripTrailingZeros().toPlainString() + '%'}">0%</dd>
+				<dt class="col-sm-3">Total</dt>
+				<dd class="col-sm-9" th:text="${@dinero.pesos(venta.total)}">0</dd>
+				<dt class="col-sm-3" th:if="${venta.autorizadoPor != null}">Autorizado por</dt>
+				<dd class="col-sm-9" th:if="${venta.autorizadoPor != null}" th:text="${venta.autorizadoPor.correo}">correo</dd>
+				<dt class="col-sm-3" th:if="${venta.fechaAutorizacion != null}">Fecha de autorización</dt>
+				<dd class="col-sm-9" th:if="${venta.fechaAutorizacion != null}" th:text="${venta.fechaAutorizacion}">fecha</dd>
+				<dt class="col-sm-3" th:if="${venta.motivoRechazo != null}">Motivo de rechazo</dt>
+				<dd class="col-sm-9" th:if="${venta.motivoRechazo != null}" th:text="${venta.motivoRechazo}">motivo</dd>
+			</dl>
+
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Producto</th>
+								<th scope="col">Cantidad</th>
+								<th scope="col">Precio unitario</th>
+								<th scope="col">Subtotal</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="linea : ${venta.lineas}">
+								<td th:text="${linea.producto.nombre}">Producto</td>
+								<td th:text="${linea.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${@dinero.pesos(linea.precioUnitario)}">0</td>
+								<td th:text="${@dinero.pesos(linea.subtotal)}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

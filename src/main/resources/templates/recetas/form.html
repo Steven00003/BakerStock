@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Nueva receta — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-journal-text" aria-hidden="true"></i>
+					El obrador
+				</span>
+				<h1 class="titulo-pagina">Nueva receta</h1>
+				<p class="texto-pagina">
+					Define el rendimiento y los insumos necesarios para producir.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/recetas}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<form th:action="@{/recetas/nueva}" th:object="${formulario}" method="post" class="formulario" novalidate>
+				<div class="mensaje-validacion visible" role="alert" th:if="${#fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.globalErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+				<div class="mensaje-validacion visible" role="alert"
+						th:if="${#fields.hasAnyErrors() and not #fields.hasGlobalErrors()}">
+					<span th:each="err : ${#fields.allErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<input type="text" class="form-control" id="nombre" th:field="*{nombre}" required
+								th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+						<label for="nombre">Nombre de la receta</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('nombre')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<input type="number" step="0.001" min="0.001" class="form-control" id="rendimiento"
+								th:field="*{rendimiento}" required
+								th:classappend="${#fields.hasErrors('rendimiento')} ? 'is-invalid'">
+						<label for="rendimiento">Rendimiento</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('rendimiento')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('rendimiento')}" th:errors="*{rendimiento}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<input type="text" class="form-control" id="unidadRendimiento" th:field="*{unidadRendimiento}" required
+								th:classappend="${#fields.hasErrors('unidadRendimiento')} ? 'is-invalid'">
+						<label for="unidadRendimiento">Unidad de rendimiento</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('unidadRendimiento')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('unidadRendimiento')}" th:errors="*{unidadRendimiento}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<h2 class="panel__titulo">Insumos de la receta</h2>
+				<div class="tabla-envoltura">
+					<table class="tabla-suave" id="tabla-insumos">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Cantidad</th>
+								<th scope="col"></th>
+							</tr>
+						</thead>
+						<tbody id="filas-insumos">
+							<tr th:each="insumo, iter : *{insumos}">
+								<td>
+									<select class="form-select" th:field="*{insumos[__${iter.index}__].insumoId}" required>
+										<option value="">Selecciona un insumo</option>
+										<option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre}"></option>
+									</select>
+								</td>
+								<td>
+									<input type="number" step="0.001" min="0.001" class="form-control"
+											th:field="*{insumos[__${iter.index}__].cantidad}" required>
+								</td>
+								<td>
+									<button type="button" class="btn-accion" onclick="eliminarFilaReceta(this)">
+										<i class="bi bi-trash" aria-hidden="true"></i>
+									</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="campo__ayuda" th:if="${#fields.hasErrors('insumos')}">
+					<span th:errors="*{insumos}">DATO_INVALIDO</span>
+				</div>
+
+				<div class="botones-formulario">
+					<button type="button" class="btn btn-outline-secondary" onclick="agregarFilaReceta()">
+						<i class="bi bi-plus-lg" aria-hidden="true"></i>
+						Agregar insumo
+					</button>
+				</div>
+
+				<div class="botones-formulario">
+					<button type="submit" class="btn btn-primary btn-lg btn-brillo">
+						<i class="bi bi-check2-circle" aria-hidden="true"></i>
+						Registrar receta
+					</button>
+					<a class="btn btn-outline-secondary" th:href="@{/recetas}">Cancelar</a>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<template id="plantilla-insumo">
+		<tr>
+			<td>
+				<select class="form-select" name="insumos[__INDEX__].insumoId" required>
+					<option value="">Selecciona un insumo</option>
+					<option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre}"></option>
+				</select>
+			</td>
+			<td>
+				<input type="number" step="0.001" min="0.001" class="form-control"
+						name="insumos[__INDEX__].cantidad" required>
+			</td>
+			<td>
+				<button type="button" class="btn-accion" onclick="eliminarFilaReceta(this)">
+					<i class="bi bi-trash" aria-hidden="true"></i>
+				</button>
+			</td>
+		</tr>
+	</template>
+
+	<script>
+		let indiceInsumo = /*[[${formulario.insumos.size()}]]*/ 1;
+		function agregarFilaReceta() {
+			const plantilla = document.getElementById('plantilla-insumo').innerHTML;
+			const html = plantilla.replaceAll('__INDEX__', String(indiceInsumo));
+			document.getElementById('filas-insumos').insertAdjacentHTML('beforeend', html);
+			indiceInsumo++;
+		}
+		function eliminarFilaReceta(boton) {
+			boton.closest('tr').remove();
+		}
+	</script>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

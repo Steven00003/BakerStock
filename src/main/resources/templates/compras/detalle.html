@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Detalle de orden — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-receipt" aria-hidden="true"></i>
+					Órdenes de compra
+				</span>
+				<h1 class="titulo-pagina">Orden de compra</h1>
+				<p class="texto-pagina">
+					Proveedor, fecha, estado y detalle de los insumos solicitados.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" th:if="${orden.estado.name() == 'AUTORIZADA'}"
+						sec:authorize="hasRole('ALMACENISTA')"
+						th:href="@{'/compras/' + ${orden.id} + '/recepcion'}">
+					<i class="bi bi-box-seam" aria-hidden="true"></i>
+					Registrar recepción
+				</a>
+				<a class="btn btn-outline-secondary" th:href="@{/compras}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<dl class="row">
+				<dt class="col-sm-3">Proveedor</dt>
+				<dd class="col-sm-9" th:text="${orden.proveedor.nombre}">Proveedor</dd>
+				<dt class="col-sm-3">Fecha</dt>
+				<dd class="col-sm-9" th:text="${orden.fecha}">2026-01-01</dd>
+				<dt class="col-sm-3">Estado</dt>
+				<dd class="col-sm-9">
+					<span class="chip chip--ambar" th:if="${orden.estado.name() == 'PENDIENTE_AUTORIZACION'}">Pendiente de autorización</span>
+					<span class="chip chip--verde" th:if="${orden.estado.name() == 'AUTORIZADA'}">Autorizada</span>
+					<span class="chip chip--rojo" th:if="${orden.estado.name() == 'RECHAZADA'}">Rechazada</span>
+					<span class="chip chip--verde" th:if="${orden.estado.name() == 'RECIBIDA'}">Recibida</span>
+					<span class="chip chip--verde" th:if="${orden.estado.name() == 'RECIBIDA'}">Recibida</span>
+				</dd>
+				<dt class="col-sm-3">Creada por</dt>
+				<dd class="col-sm-9" th:text="${orden.creadaPor.correo}">correo</dd>
+			</dl>
+
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Insumo</th>
+								<th scope="col">Cantidad</th>
+								<th scope="col">Costo unitario</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="detalle : ${orden.detalles}">
+								<td th:text="${detalle.insumo.nombre}">Insumo</td>
+								<td th:text="${detalle.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${@dinero.costo(detalle.costoUnitario)}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

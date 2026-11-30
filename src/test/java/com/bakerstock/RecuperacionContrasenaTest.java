@@ -227,7 +227,7 @@ class RecuperacionContrasenaTest {
 						.param("token", tokenClaro)
 						.param("contrasena", "abc"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("DATO_INVALIDO")));
+				.andExpect(content().string(containsString("La contraseña debe tener al menos 8 caracteres")));
 
 		assertThat(encoder.matches("abc", usuarios.findById(id).orElseThrow().getContrasenaHash())).isFalse();
 		assertThat(encoder.matches(CLAVE_VIEJA, usuarios.findById(id).orElseThrow().getContrasenaHash())).isTrue();

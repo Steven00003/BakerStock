@@ -1,5 +1,6 @@
 package com.bakerstock.web;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -32,17 +33,19 @@ public class RecuperacionController {
 	private static final Logger log = LoggerFactory.getLogger(RecuperacionController.class);
 
 	static final String MENSAJE_NEUTRO = "Si el correo está registrado, se generó un enlace de recuperación en el log de la aplicación.";
-	static final String MENSAJE_TOKEN_INVALIDO = "El enlace de recuperación no es válido o ya expiró.";
+	static final String MENSAJE_TOKEN_INVALIDO = "El enlace de recuperación no es válido o ya expiró. Solicita uno nuevo desde «Recuperar contraseña».";
 
+	private final Clock clock;
 	private final UsuarioRepository usuarioRepository;
 	private final TokenRecuperacionRepository tokenRecuperacionRepository;
 	private final EventoAuditoriaRepository eventoAuditoriaRepository;
 	private final PasswordEncoder passwordEncoder;
 
-	public RecuperacionController(UsuarioRepository usuarioRepository,
+	public RecuperacionController(Clock clock, UsuarioRepository usuarioRepository,
 			TokenRecuperacionRepository tokenRecuperacionRepository,
 			EventoAuditoriaRepository eventoAuditoriaRepository,
 			PasswordEncoder passwordEncoder) {
+		this.clock = clock;
 		this.usuarioRepository = usuarioRepository;
 		this.tokenRecuperacionRepository = tokenRecuperacionRepository;
 		this.eventoAuditoriaRepository = eventoAuditoriaRepository;
@@ -68,7 +71,7 @@ public class RecuperacionController {
 	private void generarEnlace(Usuario usuario, HttpServletRequest request) {
 		String tokenClaro = TokenRecuperacion.generarTokenClaro();
 		tokenRecuperacionRepository.save(TokenRecuperacion.crear(usuario,
-				TokenRecuperacion.hashDe(tokenClaro), LocalDateTime.now()));
+				TokenRecuperacion.hashDe(tokenClaro), LocalDateTime.now(clock)));
 		eventoAuditoriaRepository.save(EventoAuditoria.registrar(usuario.getCorreo(),
 				AccionAuditoria.RECUPERACION_SOLICITADA, ResultadoAuditoria.OK,
 				usuario.getCorreo()));
@@ -126,7 +129,7 @@ public class RecuperacionController {
 			return null;
 		}
 		return tokenRecuperacionRepository.findByTokenHash(TokenRecuperacion.hashDe(tokenClaro))
-				.filter(t -> t.esUsableEn(LocalDateTime.now()))
+				.filter(t -> t.esUsableEn(LocalDateTime.now(clock)))
 				.orElse(null);
 	}
 

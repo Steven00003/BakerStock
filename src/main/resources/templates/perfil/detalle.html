@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Mi perfil — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-person-circle" aria-hidden="true"></i>
+					Mi perfil
+				</span>
+				<h1 class="titulo-pagina">Mi perfil</h1>
+				<p class="texto-pagina">
+					Datos de tu cuenta. El correo y el rol los gestiona el Administrador.
+				</p>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<dl class="row">
+				<dt class="col-sm-3">Nombre</dt>
+				<dd class="col-sm-9" th:text="${usuario.nombre}">Nombre</dd>
+				<dt class="col-sm-3">Correo</dt>
+				<dd class="col-sm-9" th:text="${usuario.correo}">correo@bakerstock.test</dd>
+				<dt class="col-sm-3">Rol</dt>
+				<dd class="col-sm-9" th:text="${usuario.rol}">ROL</dd>
+				<dt class="col-sm-3">Creado en</dt>
+				<dd class="col-sm-9" th:text="${usuario.creadoEn}">fecha</dd>
+			</dl>
+
+			<div class="botones-formulario">
+				<a class="btn btn-primary" th:href="@{/perfil/contrasena}">
+					<i class="bi bi-key" aria-hidden="true"></i>
+					Cambiar contraseña
+				</a>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

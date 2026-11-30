@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('BakerStock — inventario para panaderías artesanales')}"></head>
+<body class="pagina-landing">
+	<nav th:replace="~{fragmentos/menu :: menuPublico}"></nav>
+
+	<main>
+		<!-- Hero a pantalla completa -->
+		<section class="heroe" id="inicio">
+			<div class="contenedor heroe__contenido">
+				<div class="heroe__texto">
+					<span class="heroe__etiqueta">
+						<i class="bi bi-fire" aria-hidden="true"></i>
+						Inventario con alma de panadería
+					</span>
+					<h1 class="heroe__titulo">
+						Que nada se hornee <em>sin saber</em> qué hay en la despensa.
+					</h1>
+					<p class="heroe__lead">
+						BakerStock reúne insumos, proveedores, lotes y vencimientos, recetas,
+						producción, ventas y auditoría en un solo lugar. Menos planillas sueltas,
+						más tiempo frente al horno.
+					</p>
+					<div class="heroe__acciones">
+						<a class="btn btn-primary btn-lg btn-brillo" th:href="@{/login}">
+							<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+							Iniciar sesión
+						</a>
+						<a class="btn btn-outline-secondary btn-lg" href="#beneficios">
+							Conocer BakerStock
+							<i class="bi bi-arrow-down" aria-hidden="true"></i>
+						</a>
+					</div>
+					<div class="heroe__datos">
+						<div class="dato-heroe">
+							<span class="dato-heroe__valor" data-contador="5">5</span>
+							<span class="dato-heroe__texto">roles con permisos claros</span>
+						</div>
+						<div class="dato-heroe">
+							<span class="dato-heroe__valor" data-contador="100" data-sufijo="%">100%</span>
+							<span class="dato-heroe__texto">operaciones trazables</span>
+						</div>
+						<div class="dato-heroe">
+							<span class="dato-heroe__valor" data-contador="0">0</span>
+							<span class="dato-heroe__texto">stock negativo permitido</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="heroe__arte">
+					<div th:replace="~{fragmentos/visual :: panHeroe}"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Beneficios -->
+		<section class="seccion" id="beneficios">
+			<div class="contenedor">
+				<div class="revelar">
+					<span class="eyebrow">
+						<i class="bi bi-stars" aria-hidden="true"></i>
+						Todo el obrador, ordenado
+					</span>
+					<h2 class="titulo-seccion">Una despensa que se siente tan cuidada como tu pan.</h2>
+					<p class="subtitulo-seccion">
+						Cada función está pensada para el ritmo real de una panadería: recibir,
+						almacenar, producir y vender sin perder de vista lo que entra y lo que sale.
+					</p>
+				</div>
+
+				<div class="rejilla" style="margin-top: 2.2rem;">
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-basket2" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Insumos y proveedores</h3>
+						<p class="tarjeta-cristal__texto">
+							Registra cada insumo con su unidad base, categoría y stock mínimo, y
+							ten a mano los datos de quienes te abastecen.
+						</p>
+						<span class="tarjeta-cristal__enlace">Base de la despensa <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Lotes con vencimiento (FEFO)</h3>
+						<p class="tarjeta-cristal__texto">
+							Consulta el stock por lote, su costo y su fecha de vencimiento. Lo que
+							vence antes se consume primero, sin adivinar.
+						</p>
+						<span class="tarjeta-cristal__enlace">Primero lo primero <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Recetas y producción</h3>
+						<p class="tarjeta-cristal__texto">
+							Define recetas con sus insumos y registra cada horneada para conocer el
+							costo real de lo que sale del horno.
+						</p>
+						<span class="tarjeta-cristal__enlace">Del papel al horno <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Ventas y alertas</h3>
+						<p class="tarjeta-cristal__texto">
+							Registra ventas y recibe avisos cuando el stock baja del mínimo o un
+							lote está por vencer. Sin sorpresas al abrir la puerta.
+						</p>
+						<span class="tarjeta-cristal__enlace">Decisiones a tiempo <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Control por roles</h3>
+						<p class="tarjeta-cristal__texto">
+							Administrador, Comprador, Almacenista, Panadero y Cajero: cada rol ve y
+							hace solo lo que le corresponde, con accesos auditados.
+						</p>
+						<span class="tarjeta-cristal__enlace">Cada quien, lo suyo <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+
+					<article class="tarjeta-cristal revelar">
+						<span class="tarjeta-cristal__icono"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
+						<h3 class="tarjeta-cristal__titulo">Trazabilidad de verdad</h3>
+						<p class="tarjeta-cristal__texto">
+							Los movimientos no se borran: se corrigen con el movimiento contrario.
+							Cada operación deja huella y cada rechazo también.
+						</p>
+						<span class="tarjeta-cristal__enlace">Memoria del obrador <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<!-- Cómo funciona -->
+		<section class="seccion seccion--ajustada" id="como-funciona">
+			<div class="contenedor">
+				<div class="revelar">
+					<span class="eyebrow">
+						<i class="bi bi-diagram-3" aria-hidden="true"></i>
+						Un flujo simple
+					</span>
+					<h2 class="titulo-seccion">Del proveedor al cliente, sin perder el hilo.</h2>
+				</div>
+
+				<div class="pasos" style="margin-top: 2rem;">
+					<article class="paso revelar">
+						<span class="paso__numero" aria-hidden="true"></span>
+						<div>
+							<h3 class="paso__titulo">Registra la despensa</h3>
+							<p class="paso__texto">
+								Crea insumos con su unidad base y mínimo, y guarda los datos de tus
+								proveedores.
+							</p>
+						</div>
+					</article>
+					<article class="paso revelar">
+						<span class="paso__numero" aria-hidden="true"></span>
+						<div>
+							<h3 class="paso__titulo">Recibe por lotes</h3>
+							<p class="paso__texto">
+								Cada compra entra con fecha de vencimiento y costo. El sistema te
+								recuerda cuál lote va primero.
+							</p>
+						</div>
+					</article>
+					<article class="paso revelar">
+						<span class="paso__numero" aria-hidden="true"></span>
+						<div>
+							<h3 class="paso__titulo">Produce y vende</h3>
+							<p class="paso__texto">
+								Las recetas descuentan insumos, la producción suma producto y las
+								ventas cierran el ciclo con auditoría.
+							</p>
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<!-- Llamada final -->
+		<section class="seccion seccion--ajustada">
+			<div class="contenedor">
+				<div class="banda-cta revelar">
+					<div class="banda-cta__interior">
+						<div>
+							<h2 class="banda-cta__titulo">Tu próxima horneada empieza con una despensa clara.</h2>
+							<p class="banda-cta__texto">
+								Entra a BakerStock y lleva el control de tu panadería con la misma
+								dedicación que pones en cada receta.
+							</p>
+						</div>
+						<a class="btn btn-primary btn-lg btn-brillo" th:href="@{/login}">
+							<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+							Iniciar sesión
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Ventas pendientes — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-hourglass-split" aria-hidden="true"></i>
+					Autorización
+				</span>
+				<h1 class="titulo-pagina">Ventas pendientes</h1>
+				<p class="texto-pagina">
+					Ventas con descuento superior al umbral que requieren autorización.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/ventas}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="mensaje-validacion visible" role="alert" th:if="${error != null}">
+			<span th:text="${error}">ERROR</span>
+		</div>
+
+		<div class="estado-vacio" th:if="${ventas.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay ventas pendientes</h2>
+			<p class="texto-pagina">No hay ventas pendientes de autorización.</p>
+		</div>
+
+		<div class="formulario-panel" th:each="venta : ${ventas}">
+			<h2 class="panel__titulo" th:text="'Venta ' + ${venta.id}">Venta</h2>
+			<p class="texto-pagina">
+				Cajero: <span th:text="${venta.cajero.correo}">correo</span> ·
+				Fecha: <span th:text="${venta.fecha}">2026-01-01</span> ·
+				Descuento: <span th:text="${venta.descuentoPorcentaje.stripTrailingZeros().toPlainString()}">0</span>% ·
+				Total: <span th:text="${@dinero.pesos(venta.total)}">0</span>
+			</p>
+			<div class="panel-tabla">
+				<div class="tabla-envoltura">
+					<table class="tabla-suave">
+						<thead>
+							<tr>
+								<th scope="col">Producto</th>
+								<th scope="col">Cantidad</th>
+								<th scope="col">Precio unitario</th>
+								<th scope="col">Subtotal</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="linea : ${venta.lineas}">
+								<td th:text="${linea.producto.nombre}">Producto</td>
+								<td th:text="${linea.cantidad.stripTrailingZeros().toPlainString()}">0</td>
+								<td th:text="${@dinero.pesos(linea.precioUnitario)}">0</td>
+								<td th:text="${@dinero.pesos(linea.subtotal)}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<form th:action="@{'/ventas/' + ${venta.id} + '/autorizacion'}" method="post" class="formulario" novalidate>
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+				<div class="campo">
+					<div class="form-floating">
+						<input type="text" class="form-control" name="motivo" placeholder="Motivo del rechazo">
+						<label for="motivo">Motivo (obligatorio para rechazar)</label>
+					</div>
+				</div>
+				<div class="botones-formulario">
+					<button type="submit" class="btn btn-primary btn-lg btn-brillo" name="decision" value="AUTORIZAR">
+						<i class="bi bi-check2-circle" aria-hidden="true"></i>
+						Autorizar
+					</button>
+					<button type="submit" class="btn btn-outline-danger" name="decision" value="RECHAZAR">
+						<i class="bi bi-x-circle" aria-hidden="true"></i>
+						Rechazar
+					</button>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

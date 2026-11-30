@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Precio de venta — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor--estrecho pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-currency-dollar" aria-hidden="true"></i>
+					Producto terminado
+				</span>
+				<h1 class="titulo-pagina" th:text="${producto.nombre}">Producto</h1>
+				<p class="texto-pagina">
+					Precio actual: <span th:text="${@dinero.pesos(producto.precioVenta)}">0</span>.
+					El precio debe ser mayor que 0 para poder vender.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-outline-secondary" th:href="@{/productos}">
+					<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					Volver
+				</a>
+			</div>
+		</header>
+
+		<div class="formulario-panel">
+			<form th:action="@{'/productos/' + ${producto.id} + '/precio'}" th:object="${formulario}" method="post" class="formulario" novalidate>
+				<div class="mensaje-validacion visible" role="alert" th:if="${#fields.hasAnyErrors()}">
+					<span th:each="err : ${#fields.allErrors()}" th:text="${err}">DATO_INVALIDO</span>
+				</div>
+
+				<div class="campo">
+					<div class="form-floating">
+						<input type="number" step="1" min="1" class="form-control" id="precioVenta" th:field="*{precioVenta}" required
+								th:classappend="${#fields.hasErrors('precioVenta')} ? 'is-invalid'">
+						<label for="precioVenta">Nuevo precio de venta</label>
+					</div>
+					<div class="mensaje-validacion" data-mensaje-validacion
+							th:classappend="${#fields.hasErrors('precioVenta')} ? 'visible'">
+						<span th:if="${#fields.hasErrors('precioVenta')}" th:errors="*{precioVenta}">DATO_INVALIDO</span>
+					</div>
+				</div>
+
+				<div class="botones-formulario">
+					<button type="submit" class="btn btn-primary btn-lg btn-brillo">
+						<i class="bi bi-check2-circle" aria-hidden="true"></i>
+						Guardar precio
+					</button>
+					<a class="btn btn-outline-secondary" th:href="@{/productos}">Cancelar</a>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

@@ -12,7 +12,14 @@ public class ContactoRequeridoValidator implements ConstraintValidator<ContactoR
 		}
 		boolean hayTelefono = formulario.getTelefono() != null && !formulario.getTelefono().isBlank();
 		boolean hayCorreo = formulario.getCorreo() != null && !formulario.getCorreo().isBlank();
-		return hayTelefono || hayCorreo;
+		if (hayTelefono || hayCorreo) {
+			return true;
+		}
+		contexto.disableDefaultConstraintViolation();
+		contexto.buildConstraintViolationWithTemplate(contexto.getDefaultConstraintMessageTemplate())
+				.addPropertyNode("telefono")
+				.addConstraintViolation();
+		return false;
 	}
 
 }

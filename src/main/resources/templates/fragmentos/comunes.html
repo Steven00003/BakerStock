@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#FFF8EC">
+	<title th:text="${titulo}">BakerStock</title>
+
+	<!-- Tipografía con carácter; si no hay internet, el CSS usa serif/sans de respaldo. -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+			rel="stylesheet">
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/bakerstock.css}">
+
+	<!-- Aplica el tema guardado antes de pintar para evitar el destello claro. -->
+	<script>
+		(function () {
+			document.documentElement.classList.add('js');
+			try {
+				if (localStorage.getItem('bakerstock-tema') === 'horno') {
+					document.documentElement.setAttribute('data-tema', 'horno');
+				}
+			} catch (e) {
+				/* Sin almacenamiento disponible: se mantiene el tema claro. */
+			}
+		})();
+	</script>
+	<script th:src="@{/js/bakerstock.js}" defer></script>
+</head>
+<body>
+
+<!-- Aviso flotante reutilizable. tipo: exito | error | info -->
+<div th:fragment="toast(tipo, texto)" class="toast-personalizado"
+		th:classappend="'toast-' + ${tipo}" role="status" aria-live="polite">
+	<span class="toast-icono" aria-hidden="true">
+		<i class="bi"
+				th:classappend="${tipo == 'exito' ? 'bi-check-circle-fill' : (tipo == 'error' ? 'bi-exclamation-octagon-fill' : 'bi-info-circle-fill')}"></i>
+	</span>
+	<span class="toast-texto" th:text="${texto}">Mensaje</span>
+	<button type="button" class="toast-cerrar" data-cerrar-toast aria-label="Cerrar aviso">
+		<i class="bi bi-x-lg" aria-hidden="true"></i>
+	</button>
+</div>
+
+<!-- Interruptor de tema: luna = claro, sol = horno. -->
+<button th:fragment="temaToggle" type="button" class="boton-tema" data-tema-toggle
+		aria-pressed="false" aria-label="Activar modo oscuro" title="Cambiar de tema">
+	<i class="bi bi-moon-stars" data-icono-tema="claro" aria-hidden="true"></i>
+	<i class="bi bi-brightness-high" data-icono-tema="horno" aria-hidden="true"></i>
+</button>
+
+</body>
+</html>

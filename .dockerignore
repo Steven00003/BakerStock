@@ -1,0 +1,14 @@
+target/
+.git/
+docs/
+specs/
+prompts/
+.idea/
+.vscode/
+.env
+*.bat
+*.ps1
+*.log
+*.iml
+.DS_Store
+node_modules/

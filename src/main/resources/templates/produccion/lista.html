@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Producciones — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-gear" aria-hidden="true"></i>
+					El obrador
+				</span>
+				<h1 class="titulo-pagina">Producciones</h1>
+				<p class="texto-pagina">
+					Producciones registradas por el Panadero y su cantidad obtenida.
+				</p>
+			</div>
+			<div class="cabecera-pagina__acciones">
+				<a class="btn btn-primary btn-brillo" th:href="@{/produccion/nueva}"
+						sec:authorize="hasRole('PANADERO')">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i>
+					Producir
+				</a>
+			</div>
+		</header>
+
+		<div class="estado-vacio" th:if="${producciones.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay producciones registradas</h2>
+			<p class="texto-pagina">Cuando el Panadero registre la primera, aparecerá aquí.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${producciones.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha</th>
+							<th scope="col">Receta</th>
+							<th scope="col">Cantidad obtenida</th>
+							<th scope="col">Costo total</th>
+							<th scope="col">Costo por unidad</th>
+							<th scope="col">Registró</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="produccion : ${producciones}">
+							<td th:text="${produccion.fecha}">2026-01-01</td>
+							<td th:text="${produccion.receta.nombre}">Receta</td>
+							<td th:text="${produccion.cantidadObtenida.stripTrailingZeros().toPlainString()}">0</td>
+							<td th:text="${produccion.costoTotal != null ? @dinero.costo(produccion.costoTotal) : '-'}">-</td>
+							<td th:text="${produccion.costoUnitario != null ? @dinero.costo(produccion.costoUnitario) : '-'}">-</td>
+							<td th:text="${produccion.usuario.correo}">correo</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>

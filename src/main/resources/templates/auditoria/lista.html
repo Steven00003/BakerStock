@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragmentos/comunes :: head('Auditoría — BakerStock')}"></head>
+<body class="pagina-app">
+	<nav th:replace="~{fragmentos/menu :: menu}"></nav>
+
+	<main class="contenedor pagina-app__contenido">
+		<header class="cabecera-pagina">
+			<div class="cabecera-pagina__texto">
+				<span class="eyebrow">
+					<i class="bi bi-journal-text" aria-hidden="true"></i>
+					Auditoría
+				</span>
+				<h1 class="titulo-pagina">Auditoría</h1>
+				<p class="texto-pagina">
+					Registro inmutable de las operaciones del sistema.
+				</p>
+			</div>
+		</header>
+
+		<form method="get" th:action="@{/auditoria}" class="buscador" role="search">
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="usuario">Usuario</label>
+				<input type="search" class="form-control" id="usuario" name="usuario" th:value="${usuario}"
+						placeholder="Correo del usuario" autocomplete="off">
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="accion">Acción</label>
+				<select class="form-select" id="accion" name="accion">
+					<option value="">Todas las acciones</option>
+					<option th:each="a : ${acciones}" th:value="${a}" th:text="${a}" th:selected="${a.name() == accion}"></option>
+				</select>
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="desde">Desde</label>
+				<input type="date" class="form-control" id="desde" name="desde" th:value="${desde}">
+			</div>
+			<div class="buscador__campo">
+				<label class="solo-lectores" for="hasta">Hasta</label>
+				<input type="date" class="form-control" id="hasta" name="hasta" th:value="${hasta}">
+			</div>
+			<button type="submit" class="btn btn-outline-secondary">
+				<i class="bi bi-funnel" aria-hidden="true"></i>
+				Filtrar
+			</button>
+		</form>
+
+		<div class="mensaje-validacion visible" role="alert" th:if="${error != null}">
+			<span th:text="${error}">Rango de fechas inválido</span>
+		</div>
+
+		<div class="estado-vacio" th:if="${eventos.isEmpty()}">
+			<div th:replace="~{fragmentos/visual :: vacio}"></div>
+			<h2 class="estado-vacio__titulo">No hay eventos</h2>
+			<p class="texto-pagina">No hay eventos de auditoría para los filtros seleccionados.</p>
+		</div>
+
+		<div class="panel-tabla" th:unless="${eventos.isEmpty()}">
+			<div class="tabla-envoltura">
+				<table class="tabla-suave tabla-apilada">
+					<thead>
+						<tr>
+							<th scope="col">Fecha y hora</th>
+							<th scope="col">Usuario</th>
+							<th scope="col">Acción</th>
+							<th scope="col">Resultado</th>
+							<th scope="col">Detalle</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="evento : ${eventos}">
+							<td th:text="${evento.fechaHora}">2026-01-01</td>
+							<td th:text="${evento.usuarioCorreo}">correo</td>
+							<td th:text="${evento.accion}">ACCION</td>
+							<td>
+								<span class="chip chip--verde" th:if="${evento.resultado.name() == 'OK'}">OK</span>
+								<span class="chip chip--rojo" th:if="${evento.resultado.name() == 'RECHAZADO'}">Rechazado</span>
+							</td>
+							<td th:text="${evento.detalle}">detalle</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<nav th:if="${eventos.totalPages > 1}" aria-label="Paginación de auditoría">
+			<ul class="pagination">
+				<li class="page-item" th:classappend="${eventos.first} ? 'disabled'">
+					<a class="page-link"
+							th:href="@{/auditoria(usuario=${usuario}, accion=${accion}, desde=${desde}, hasta=${hasta}, page=${eventos.number - 1})}"
+							th:if="${!eventos.first}">Anterior</a>
+					<span class="page-link" th:if="${eventos.first}">Anterior</span>
+				</li>
+				<li class="page-item" th:each="i : ${#numbers.sequence(0, eventos.totalPages - 1)}"
+						th:classappend="${i == eventos.number} ? 'active'">
+					<a class="page-link"
+							th:href="@{/auditoria(usuario=${usuario}, accion=${accion}, desde=${desde}, hasta=${hasta}, page=${i})}"
+							th:text="${i + 1}">1</a>
+				</li>
+				<li class="page-item" th:classappend="${eventos.last} ? 'disabled'">
+					<a class="page-link"
+							th:href="@{/auditoria(usuario=${usuario}, accion=${accion}, desde=${desde}, hasta=${hasta}, page=${eventos.number + 1})}"
+							th:if="${!eventos.last}">Siguiente</a>
+					<span class="page-link" th:if="${eventos.last}">Siguiente</span>
+				</li>
+			</ul>
+		</nav>
+	</main>
+
+	<footer th:replace="~{fragmentos/menu :: pie}"></footer>
+</body>
+</html>
