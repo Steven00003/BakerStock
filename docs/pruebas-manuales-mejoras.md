@@ -12,6 +12,8 @@ $env:DB_USER = "root"
 $env:DB_PASSWORD = ""
 $env:BAKERSTOCK_SEED_PASSWORD = "<contraseña definida por el equipo>"
 $env:BAKERSTOCK_DEMO_ACCESO = "true"
+$env:BAKERSTOCK_CARGA_DEMO = "true"
+$env:BAKERSTOCK_CARGA_VOLUMEN = "true"
 .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev -- --bakerstock.carga-demo=true
 ```
 
@@ -234,6 +236,15 @@ Usar las mismas instrucciones del guion del Sprint 2: bases `bakerstock_db` y `b
 - Accesibilidad y adaptación (AC-M09.21, AC-M09.22): tabla con encabezados de lunes a domingo, `aria-label` con fecha y cantidad, días enfocables con teclado; sin animaciones con `prefers-reduced-motion`; en móvil la cuadrícula pasa a lista por día y el modo oscuro conserva los chips.
 
 ## 9. Pulido de interacción (MEJ-10)
+
+### TC-MEJ-03b — Dashboard por rol (corrección)
+
+- Auditoría CSS: todas las clases propias usadas en las plantillas tienen regla en `bakerstock.css`; las clases de Bootstrap y Bootstrap Icons se documentan como excepciones.
+- Gráficas: barras proporcionales con porcentaje 0-100 y mínimo visible 2%; importes con `Dinero`; fechas cortas; título en cada barra; tablas alternativas para lectores; "Ventas del mes" para Administrador y "Mis ventas" para Cajero.
+
+- Usuario: cada rol.
+- Ruta: `GET /`.
+- Resultado esperado: cada rol ve solo sus tarjetas; el saludo usa el nombre del usuario; no aparece `null`; las tarjetas usan `dashboard__grid` y `tarjeta-metrica`; modo claro, oscuro y móvil funcionan; con `prefers-reduced-motion` no hay animaciones.
 
 ### TC-MEJ-31 — Búsqueda rápida
 

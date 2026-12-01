@@ -13,10 +13,11 @@
 					Tu jornada en el obrador
 				</span>
 				<h1 class="bienvenida__nombre">
-					Hola, <span sec:authentication="name">usuario</span>
+					Hola, <span th:text="${usuario != null ? usuario.nombre : 'usuario'}">usuario</span>
 				</h1>
 				<p class="bienvenida__texto">
-					Conectado como <span sec:authentication="name">usuario</span>.
+					Conectado como <span th:text="${usuario != null ? usuario.nombre : 'usuario'}">usuario</span>
+					(<span sec:authentication="name">correo</span>).
 					<span sec:authorize="hasRole('ADMINISTRADOR')">Tienes la vista completa del obrador.</span>
 					<span sec:authorize="hasRole('COMPRADOR')">Puedes gestionar proveedores y consultar la despensa.</span>
 					<span sec:authorize="hasRole('ALMACENISTA')">Tu foco: registrar insumos y mantener los lotes en orden.</span>
@@ -68,7 +69,7 @@
 					<span class="tarjeta-metrica__ayuda">Revisa el faltante y prepara una orden sin guardarla.</span>
 					<a class="btn btn-outline-secondary btn-sm" th:href="@{/compras/sugerida}">Abrir sugerencia</a>
 				</article>
-				<article class="tarjeta-metrica">
+				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')">
 					<span class="tarjeta-metrica__etiqueta">Lotes por vencer</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${lotesPorVencer},data-formato='entero'"
 							th:text="${lotesPorVencer}">0</strong>
@@ -80,50 +81,56 @@
 							th:text="${produccionesMes}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Registradas este mes</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('CAJERO', 'ADMINISTRADOR')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('CAJERO')">
 					<span class="tarjeta-metrica__etiqueta">Mis ventas del día</span>
 					<strong class="tarjeta-metrica__valor" th:text="${ventasHoyCantidad} + ' ventas – ' + ${@dinero.pesos(ventasHoyTotal)}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Cantidad y total</span>
 				</article>
 				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('CAJERO', 'ADMINISTRADOR')">
-					<span class="tarjeta-metrica__etiqueta">Mis ventas del mes</span>
+					<span class="tarjeta-metrica__etiqueta" th:text="${#authorization.expression('hasRole(''CAJERO'')')} ? 'Mis ventas del mes' : 'Ventas del mes'">Ventas del mes</span>
 					<strong class="tarjeta-metrica__valor" th:text="${ventasMesCantidad} + ' ventas – ' + ${@dinero.pesos(ventasMesTotal)}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Cantidad y total</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('PANADERO')">
 					<span class="tarjeta-metrica__etiqueta">Costo por unidad</span>
 					<strong class="tarjeta-metrica__valor" th:text="${costoUltimaProduccion != null ? @dinero.costo(costoUltimaProduccion) : '-'}">-</strong>
 					<span class="tarjeta-metrica__ayuda">Última producción</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'PANADERO', 'CAJERO')">
+				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('PANADERO', 'CAJERO')">
 					<span class="tarjeta-metrica__etiqueta">Stock de productos terminados</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${stockProductos},data-formato='entero'"
 							th:text="${stockProductos}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Unidades terminadas</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('COMPRADOR')">
 					<span class="tarjeta-metrica__etiqueta">Órdenes pendientes</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${ordenesPendientes},data-formato='entero'"
 							th:text="${ordenesPendientes}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Por recibir</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'COMPRADOR')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('COMPRADOR')">
 					<span class="tarjeta-metrica__etiqueta">Órdenes recibidas</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${ordenesRecibidas},data-formato='entero'"
 							th:text="${ordenesRecibidas}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Este mes</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('ALMACENISTA')">
 					<span class="tarjeta-metrica__etiqueta">Lotes vencidos por retirar</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${lotesVencidos},data-formato='entero'"
 							th:text="${lotesVencidos}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Con stock disponible</span>
 				</article>
-				<article class="tarjeta-metrica" sec:authorize="hasAnyRole('ADMINISTRADOR', 'ALMACENISTA')">
+				<article class="tarjeta-metrica" sec:authorize="hasRole('ALMACENISTA')">
 					<span class="tarjeta-metrica__etiqueta">Conteos del mes</span>
 					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${conteosMes},data-formato='entero'"
 							th:text="${conteosMes}">0</strong>
 					<span class="tarjeta-metrica__ayuda">Registrados</span>
+				</article>
+				<article class="tarjeta-metrica" sec:authorize="hasRole('ADMINISTRADOR')">
+					<span class="tarjeta-metrica__etiqueta">Ventas pendientes</span>
+					<strong class="tarjeta-metrica__valor" th:attr="data-valor=${ventasPendientes},data-formato='entero'"
+							th:text="${ventasPendientes}">0</strong>
+					<span class="tarjeta-metrica__ayuda">Por autorizar</span>
 				</article>
 				<article class="tarjeta-metrica" sec:authorize="hasRole('ADMINISTRADOR')">
 					<span class="tarjeta-metrica__etiqueta">Productos con stock y sin precio</span>
@@ -141,8 +148,8 @@
 					<div th:unless="${#lists.isEmpty(ventasUltimos7Dias) and false}">
 						<div th:each="punto : ${ventasUltimos7Dias}" class="barra-grafica">
 							<span class="barra-grafica__etiqueta" th:text="${punto.etiqueta}">fecha</span>
-							<span class="barra-grafica__barra" th:style="'width:' + ${punto.porcentaje} + '%'"></span>
-							<span class="barra-grafica__valor" th:text="${punto.valor}">0</span>
+							<span class="barra-grafica__barra" th:style="'width:' + ${punto.porcentaje} + '%'" th:title="${@dinero.pesos(punto.valor)}"></span>
+							<span class="barra-grafica__valor" th:text="${@dinero.pesos(punto.valor)}">0</span>
 						</div>
 					</div>
 				</section>
@@ -152,7 +159,7 @@
 					<div class="vacio-grafica" th:if="${#lists.isEmpty(lotesPorEstado)}">Aún no hay datos para mostrar</div>
 					<div th:each="estado : ${lotesPorEstado}" class="barra-grafica">
 						<span class="barra-grafica__etiqueta" th:text="${estado.etiqueta}">estado</span>
-						<span class="barra-grafica__barra" th:style="'width:' + ${estado.cantidad} + 'px'"></span>
+						<span class="barra-grafica__barra" th:style="'width:' + ${estado.porcentaje} + '%'" th:title="${estado.cantidad}"></span>
 						<span class="barra-grafica__valor" th:text="${estado.cantidad}">0</span>
 					</div>
 				</section>
@@ -162,8 +169,8 @@
 					<div class="vacio-grafica" th:if="${#lists.isEmpty(topInsumosValor)}">Aún no hay datos para mostrar</div>
 					<div th:each="insumo : ${topInsumosValor}" class="barra-grafica">
 						<span class="barra-grafica__etiqueta" th:text="${insumo.nombre}">insumo</span>
-						<span class="barra-grafica__barra" th:style="'width:' + ${insumo.valor} + 'px'"></span>
-						<span class="barra-grafica__valor" th:text="${insumo.valor}">0</span>
+						<span class="barra-grafica__barra" th:style="'width:' + ${insumo.porcentaje} + '%'" th:title="${@dinero.pesos(insumo.valor)}"></span>
+						<span class="barra-grafica__valor" th:text="${@dinero.pesos(insumo.valor)}">0</span>
 					</div>
 				</section>
 
@@ -172,7 +179,7 @@
 					<div class="vacio-grafica" th:if="${#lists.isEmpty(ordenesPorEstado)}">Aún no hay datos para mostrar</div>
 					<div th:each="orden : ${ordenesPorEstado}" class="barra-grafica">
 						<span class="barra-grafica__etiqueta" th:text="${orden.etiqueta}">estado</span>
-						<span class="barra-grafica__barra" th:style="'width:' + ${orden.cantidad} + 'px'"></span>
+						<span class="barra-grafica__barra" th:style="'width:' + ${orden.porcentaje} + '%'" th:title="${orden.cantidad}"></span>
 						<span class="barra-grafica__valor" th:text="${orden.cantidad}">0</span>
 					</div>
 				</section>
@@ -182,7 +189,7 @@
 					<div class="vacio-grafica" th:if="${#lists.isEmpty(produccionesPorReceta)}">Aún no hay datos para mostrar</div>
 					<div th:each="produccion : ${produccionesPorReceta}" class="barra-grafica">
 						<span class="barra-grafica__etiqueta" th:text="${produccion.receta}">receta</span>
-						<span class="barra-grafica__barra" th:style="'width:' + ${produccion.porcentaje} + '%'"></span>
+						<span class="barra-grafica__barra" th:style="'width:' + ${produccion.porcentaje} + '%'" th:title="${produccion.unidades}"></span>
 						<span class="barra-grafica__valor" th:text="${produccion.unidades}">0</span>
 					</div>
 				</section>

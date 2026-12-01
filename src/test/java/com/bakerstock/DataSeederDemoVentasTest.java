@@ -94,7 +94,7 @@ class DataSeederDemoVentasTest {
 	@Test
 	@DisplayName("Sin bakerstock.carga-demo no se siembran ventas de demostración")
 	void sinDemoNoSiembraVentas() {
-		DataSeeder seeder = new DataSeeder(Clock.systemDefaultZone(), usuarios, insumos, lotes, movimientos, proveedores, recetas, productos, ventas, encoder, false);
+		DataSeeder seeder = new DataSeeder(Clock.systemDefaultZone(), usuarios, insumos, lotes, movimientos, proveedores, recetas, productos, ventas, encoder, false, false);
 		seeder.run(new DefaultApplicationArguments(new String[0]));
 
 		assertThat(ventas.count()).isZero();
@@ -103,7 +103,7 @@ class DataSeederDemoVentasTest {
 	@Test
 	@DisplayName("Con bakerstock.carga-demo=true se siembran ventas coherentes con el stock del producto")
 	void demoSiembraVentasCoherentes() {
-		DataSeeder seeder = new DataSeeder(Clock.systemDefaultZone(), usuarios, insumos, lotes, movimientos, proveedores, recetas, productos, ventas, encoder, true);
+		DataSeeder seeder = new DataSeeder(Clock.systemDefaultZone(), usuarios, insumos, lotes, movimientos, proveedores, recetas, productos, ventas, encoder, true, false);
 		seeder.run(new DefaultApplicationArguments(new String[0]));
 
 		assertThat(ventas.count()).isGreaterThan(0);

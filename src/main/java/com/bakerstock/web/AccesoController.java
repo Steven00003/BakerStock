@@ -100,6 +100,7 @@ public class AccesoController {
 			return "aterrizaje";
 		}
 		Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(autenticacion.getName()).orElse(null);
+		model.addAttribute("usuario", usuario);
 		LocalDate hoy = LocalDate.now(clock);
 		LocalDate inicioMes = hoy.withDayOfMonth(1);
 		LocalDate finMes = hoy.withDayOfMonth(hoy.lengthOfMonth());
@@ -128,7 +129,9 @@ public class AccesoController {
 		}
 		if ("ADMINISTRADOR".equals(rol)) {
 			model.addAttribute("ventasMesCantidad", ventaRepository.countByFechaBetweenAndEstado(inicioMes, finMes, EstadoVenta.REGISTRADA));
-			model.addAttribute("ventasMesTotal", ventaRepository.sumTotalByFechaBetweenAndEstado(inicioMes, finMes, EstadoVenta.REGISTRADA));
+			model.addAttribute("ventasMesTotal", java.util.Optional.ofNullable(
+					ventaRepository.sumTotalByFechaBetweenAndEstado(inicioMes, finMes, EstadoVenta.REGISTRADA))
+					.orElse(BigDecimal.ZERO));
 			model.addAttribute("ventasPendientes", ventaRepository.countByEstado(EstadoVenta.PENDIENTE_AUTORIZACION));
 			model.addAttribute("productosSinPrecio", productoRepository.countByStockGreaterThanAndPrecioVentaLessThanEqual(
 					BigDecimal.ZERO, BigDecimal.ZERO));
@@ -206,7 +209,7 @@ public class AccesoController {
 		for (LocalDate fecha = desde; !fecha.isAfter(hasta); fecha = fecha.plusDays(1)) {
 			BigDecimal valor = totales.getOrDefault(fecha, BigDecimal.ZERO);
 			int porcentaje = maximo.compareTo(BigDecimal.ZERO) > 0
-					? valor.multiply(new BigDecimal("100")).divide(maximo, 0, java.math.RoundingMode.HALF_UP).intValue()
+					? Math.max(valor.multiply(new BigDecimal("100")).divide(maximo, 0, java.math.RoundingMode.HALF_UP).intValue(), 2)
 					: 0;
 			resultado.add(new PuntoGrafica(fecha.toString(), valor, porcentaje));
 		}
@@ -218,24 +221,35 @@ public class AccesoController {
 		long vencidos = loteRepository.countByCantidadActualGreaterThanAndFechaVencimientoBefore(java.math.BigDecimal.ZERO, hoy);
 		long porVencer = loteRepository.countByCantidadActualGreaterThanAndFechaVencimientoBetween(java.math.BigDecimal.ZERO, hoy, hoy.plusDays(3));
 		long vigentes = loteRepository.count() - vencidos - porVencer;
-		resultado.add(new LoteEstado("Vigente", Math.max(vigentes, 0)));
-		resultado.add(new LoteEstado("Por vencer", porVencer));
-		resultado.add(new LoteEstado("Vencido", vencidos));
+		long maximo = Math.max(Math.max(vigentes, porVencer), vencidos);
+		resultado.add(new LoteEstado("Vigente", Math.max(vigentes, 0), porcentaje(vigentes, maximo)));
+		resultado.add(new LoteEstado("Por vencer", porVencer, porcentaje(porVencer, maximo)));
+		resultado.add(new LoteEstado("Vencido", vencidos, porcentaje(vencidos, maximo)));
 		return resultado;
 	}
 
 	private List<InsumoValor> crearTopInsumos(LocalDate hoy) {
-		return InventarioValorizadoController.calcularFilas(insumoRepository, null, null, hoy).stream()
+		List<InventarioValorizadoController.InsumoValorizado> filas = InventarioValorizadoController.calcularFilas(insumoRepository, null, null, hoy).stream()
 				.sorted((a, b) -> b.valor().compareTo(a.valor()))
 				.limit(5)
-				.map(f -> new InsumoValor(f.insumo().getNombre(), f.valor()))
 				.collect(Collectors.toList());
+		BigDecimal maximo = filas.stream().map(InventarioValorizadoController.InsumoValorizado::valor)
+				.max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+		List<InsumoValor> resultado = new ArrayList<>();
+		for (InventarioValorizadoController.InsumoValorizado fila : filas) {
+			resultado.add(new InsumoValor(fila.insumo().getNombre(), fila.valor(),
+					porcentaje(fila.valor(), maximo)));
+		}
+		return resultado;
 	}
 
 	private List<OrdenEstado> crearOrdenesPorEstado() {
 		List<OrdenEstado> resultado = new ArrayList<>();
-		resultado.add(new OrdenEstado("Pendiente", ordenCompraRepository.countByEstado(EstadoOrdenCompra.PENDIENTE_AUTORIZACION)));
-		resultado.add(new OrdenEstado("Recibida", ordenCompraRepository.countByEstado(EstadoOrdenCompra.RECIBIDA)));
+		long pendiente = ordenCompraRepository.countByEstado(EstadoOrdenCompra.PENDIENTE_AUTORIZACION);
+		long recibida = ordenCompraRepository.countByEstado(EstadoOrdenCompra.RECIBIDA);
+		long maximo = Math.max(pendiente, recibida);
+		resultado.add(new OrdenEstado("Pendiente", pendiente, porcentaje(pendiente, maximo)));
+		resultado.add(new OrdenEstado("Recibida", recibida, porcentaje(recibida, maximo)));
 		return resultado;
 	}
 
@@ -252,11 +266,27 @@ public class AccesoController {
 		List<ProduccionReceta> resultado = new ArrayList<>();
 		for (Map.Entry<String, BigDecimal> entry : unidades.entrySet()) {
 			int porcentaje = maximo.compareTo(BigDecimal.ZERO) > 0
-					? entry.getValue().multiply(new BigDecimal("100")).divide(maximo, 0, java.math.RoundingMode.HALF_UP).intValue()
+					? Math.max(entry.getValue().multiply(new BigDecimal("100")).divide(maximo, 0, java.math.RoundingMode.HALF_UP).intValue(), 2)
 					: 0;
 			resultado.add(new ProduccionReceta(entry.getKey(), entry.getValue(), porcentaje));
 		}
 		return resultado;
+	}
+
+	private int porcentaje(long valor, long maximo) {
+		if (valor <= 0 || maximo <= 0) {
+			return 0;
+		}
+		return Math.max((int) Math.round(valor * 100.0 / maximo), 2);
+	}
+
+	private int porcentaje(BigDecimal valor, BigDecimal maximo) {
+		if (valor == null || valor.signum() <= 0 || maximo == null || maximo.signum() <= 0) {
+			return 0;
+		}
+		int calculado = valor.multiply(new BigDecimal("100"))
+				.divide(maximo, 0, java.math.RoundingMode.HALF_UP).intValue();
+		return Math.max(calculado, 2);
 	}
 
 	public static class PuntoGrafica {
@@ -286,10 +316,12 @@ public class AccesoController {
 	public static class LoteEstado {
 		private final String etiqueta;
 		private final long cantidad;
+		private final int porcentaje;
 
-		public LoteEstado(String etiqueta, long cantidad) {
+		public LoteEstado(String etiqueta, long cantidad, int porcentaje) {
 			this.etiqueta = etiqueta;
 			this.cantidad = cantidad;
+			this.porcentaje = porcentaje;
 		}
 
 		public String getEtiqueta() {
@@ -299,15 +331,21 @@ public class AccesoController {
 		public long getCantidad() {
 			return cantidad;
 		}
+
+		public int getPorcentaje() {
+			return porcentaje;
+		}
 	}
 
 	public static class InsumoValor {
 		private final String nombre;
 		private final BigDecimal valor;
+		private final int porcentaje;
 
-		public InsumoValor(String nombre, BigDecimal valor) {
+		public InsumoValor(String nombre, BigDecimal valor, int porcentaje) {
 			this.nombre = nombre;
 			this.valor = valor;
+			this.porcentaje = porcentaje;
 		}
 
 		public String getNombre() {
@@ -317,15 +355,21 @@ public class AccesoController {
 		public BigDecimal getValor() {
 			return valor;
 		}
+
+		public int getPorcentaje() {
+			return porcentaje;
+		}
 	}
 
 	public static class OrdenEstado {
 		private final String etiqueta;
 		private final long cantidad;
+		private final int porcentaje;
 
-		public OrdenEstado(String etiqueta, long cantidad) {
+		public OrdenEstado(String etiqueta, long cantidad, int porcentaje) {
 			this.etiqueta = etiqueta;
 			this.cantidad = cantidad;
+			this.porcentaje = porcentaje;
 		}
 
 		public String getEtiqueta() {
@@ -334,6 +378,10 @@ public class AccesoController {
 
 		public long getCantidad() {
 			return cantidad;
+		}
+
+		public int getPorcentaje() {
+			return porcentaje;
 		}
 	}
 

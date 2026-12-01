@@ -61,7 +61,7 @@ class DatosDevTest {
 		ProveedorRepository proveedores = mock(ProveedorRepository.class);
 		when(proveedores.count()).thenReturn(0L);
 
-		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, false)
+		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, false, false)
 				.run(new DefaultApplicationArguments(new String[0]));
 
 		ArgumentCaptor<Lote> lotesCapturados = ArgumentCaptor.forClass(Lote.class);
@@ -94,7 +94,7 @@ class DatosDevTest {
 		ProveedorRepository proveedores = mock(ProveedorRepository.class);
 		when(proveedores.count()).thenReturn(3L);
 
-		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, false)
+		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, false, false)
 				.run(new DefaultApplicationArguments(new String[0]));
 
 		verify(insumos, never()).save(any(Insumo.class));
@@ -103,8 +103,8 @@ class DatosDevTest {
 	}
 
 	@Test
-	@DisplayName("REQ-DESC-023.5 con carga-demo=true el seeder alcanza 50 insumos y 200 lotes")
-	void cargaDemoCompleta() {
+	@DisplayName("REQ-DESC-023.5 con carga-volumen=true el seeder alcanza 50 insumos y 200 lotes")
+	void cargaVolumenCompleta() {
 		AtomicInteger insumosGuardados = new AtomicInteger();
 		InsumoRepository insumos = mock(InsumoRepository.class);
 		when(insumos.count()).thenAnswer(invocacion -> (long) insumosGuardados.get());
@@ -136,11 +136,61 @@ class DatosDevTest {
 		ProveedorRepository proveedores = mock(ProveedorRepository.class);
 		when(proveedores.count()).thenReturn(0L);
 
-		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, true)
+		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, false, true)
 				.run(new DefaultApplicationArguments(new String[0]));
 
 		assertThat(insumosGuardados.get()).isEqualTo(50);
 		assertThat(lotesGuardados.get()).isEqualTo(200);
+	}
+
+
+	@Test
+	@DisplayName("REQ-DESC-023.6 con carga-demo=true y carga-volumen=false no se crean insumos ni lotes de relleno")
+	void cargaDemoNoCreaRelleno() {
+		AtomicInteger insumosGuardados = new AtomicInteger();
+		InsumoRepository insumos = mock(InsumoRepository.class);
+		when(insumos.count()).thenAnswer(invocacion -> (long) insumosGuardados.get());
+		when(insumos.save(any(Insumo.class))).thenAnswer(invocacion -> {
+			insumosGuardados.incrementAndGet();
+			return invocacion.getArgument(0, Insumo.class);
+		});
+		when(insumos.saveAll(any())).thenAnswer(invocacion -> {
+			@SuppressWarnings("unchecked")
+			List<Insumo> nuevas = (List<Insumo>) invocacion.getArgument(0);
+			insumosGuardados.addAndGet(nuevas.size());
+			return nuevas;
+		});
+
+		AtomicInteger lotesGuardados = new AtomicInteger();
+		LoteRepository lotes = mock(LoteRepository.class);
+		when(lotes.count()).thenAnswer(invocacion -> (long) lotesGuardados.get());
+		when(lotes.save(any(Lote.class))).thenAnswer(invocacion -> {
+			lotesGuardados.incrementAndGet();
+			return invocacion.getArgument(0, Lote.class);
+		});
+		when(lotes.saveAll(any())).thenAnswer(invocacion -> {
+			@SuppressWarnings("unchecked")
+			List<Lote> nuevas = (List<Lote>) invocacion.getArgument(0);
+			lotesGuardados.addAndGet(nuevas.size());
+			return nuevas;
+		});
+
+		ProveedorRepository proveedores = mock(ProveedorRepository.class);
+		when(proveedores.count()).thenReturn(0L);
+
+		ArgumentCaptor<Insumo> insumosCapturados = ArgumentCaptor.forClass(Insumo.class);
+		ArgumentCaptor<Lote> lotesCapturados = ArgumentCaptor.forClass(Lote.class);
+
+		new DataSeeder(Clock.systemDefaultZone(), usuariosVacios(), insumos, lotes, mock(MovimientoInventarioRepository.class), proveedores, mock(RecetaRepository.class), mock(ProductoRepository.class), mock(VentaRepository.class), encoder, true, false)
+				.run(new DefaultApplicationArguments(new String[0]));
+
+		verify(insumos, times(8)).save(insumosCapturados.capture());
+		verify(lotes, times(6)).save(lotesCapturados.capture());
+
+		assertThat(insumosCapturados.getAllValues()).noneSatisfy(insumo ->
+				assertThat(insumo.getNombre()).contains("demostraci"));
+		assertThat(lotesCapturados.getAllValues()).noneSatisfy(lote ->
+				assertThat(lote.getNumeroLote()).contains("DEMO-"));
 	}
 
 }

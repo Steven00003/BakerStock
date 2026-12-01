@@ -217,7 +217,7 @@ class DashboardTest {
 				.andExpect(content().string(containsString("Insumos con stock bajo")))
 				.andExpect(content().string(containsString("Lotes por vencer")))
 				.andExpect(content().string(containsString("Producciones del mes")))
-				.andExpect(content().string(containsString("Mis ventas del mes")))
+				.andExpect(content().string(containsString("Ventas del mes")))
 				.andExpect(content().string(containsString("Ventas pendientes")));
 	}
 
@@ -350,6 +350,56 @@ class DashboardTest {
 		MockHttpSession sesion = iniciarSesion(Rol.ADMINISTRADOR);
 		mockMvc.perform(get("/").session(sesion))
 				.andExpect(status().isOk());
+	}
+
+	@Test
+	@DisplayName("AC-MEJ-03 cada rol ve solo sus tarjetas, sin null y con clases CSS")
+	void tarjetasPorRolYClasesCss() throws Exception {
+		java.util.Map<Rol, java.util.List<String>> esperadas = java.util.Map.of(
+				Rol.ADMINISTRADOR, java.util.List.of("Valor del inventario", "Insumos con stock bajo", "Lotes por vencer",
+						"Producciones del mes", "Ventas del mes", "Ventas pendientes", "Pérdidas por vencimiento",
+						"Productos con stock y sin precio"),
+				Rol.COMPRADOR, java.util.List.of("Insumos con stock bajo", "Compra sugerida", "Órdenes pendientes",
+						"Órdenes recibidas"),
+				Rol.ALMACENISTA, java.util.List.of("Valor del inventario", "Pérdidas por vencimiento", "Lotes por vencer",
+						"Lotes vencidos por retirar", "Conteos del mes"),
+				Rol.PANADERO, java.util.List.of("Producciones del mes", "Costo por unidad",
+						"Stock de productos terminados"),
+				Rol.CAJERO, java.util.List.of("Mis ventas del día", "Mis ventas del mes",
+						"Stock de productos terminados"));
+		java.util.Map<Rol, java.util.List<String>> prohibidas = java.util.Map.of(
+				Rol.ADMINISTRADOR, java.util.List.of("Mis ventas del día", "Stock de productos terminados",
+						"Costo por unidad", "Lotes vencidos por retirar", "Conteos del mes", "Órdenes pendientes",
+						"Órdenes recibidas", "Compra sugerida"),
+				Rol.COMPRADOR, java.util.List.of("Valor del inventario", "Producciones del mes", "Mis ventas del mes",
+						"Costo por unidad", "Stock de productos terminados", "Lotes vencidos por retirar",
+						"Conteos del mes", "Productos con stock y sin precio"),
+				Rol.ALMACENISTA, java.util.List.of("Producciones del mes", "Mis ventas del día", "Mis ventas del mes",
+						"Costo por unidad", "Stock de productos terminados", "Órdenes pendientes", "Órdenes recibidas",
+						"Compra sugerida", "Productos con stock y sin precio"),
+				Rol.PANADERO, java.util.List.of("Valor del inventario", "Pérdidas por vencimiento", "Insumos con stock bajo",
+						"Lotes por vencer", "Mis ventas del día", "Mis ventas del mes", "Órdenes pendientes",
+						"Órdenes recibidas", "Conteos del mes", "Productos con stock y sin precio"),
+				Rol.CAJERO, java.util.List.of("Valor del inventario", "Pérdidas por vencimiento", "Insumos con stock bajo",
+						"Lotes por vencer", "Producciones del mes", "Costo por unidad", "Órdenes pendientes",
+						"Órdenes recibidas", "Conteos del mes", "Productos con stock y sin precio", "Compra sugerida"));
+
+		for (Rol rol : Rol.values()) {
+			MockHttpSession sesion = iniciarSesion(rol);
+			String paginaCompleta = mockMvc.perform(get("/").session(sesion))
+					.andExpect(status().isOk())
+					.andReturn().getResponse().getContentAsString();
+			String html = paginaCompleta.substring(paginaCompleta.indexOf("dashboard__grid"),
+					paginaCompleta.indexOf("dashboard__graficas"));
+			assertThat(html).contains("dashboard__grid").contains("tarjeta-metrica");
+			for (String etiqueta : esperadas.get(rol)) {
+				assertThat(html).as("%s debe mostrar %s", rol, etiqueta).contains(etiqueta);
+			}
+			for (String etiqueta : prohibidas.get(rol)) {
+				assertThat(html).as("%s no debe mostrar %s", rol, etiqueta).doesNotContain(etiqueta);
+			}
+			assertThat(html).doesNotContain("null");
+		}
 	}
 
 	@Test

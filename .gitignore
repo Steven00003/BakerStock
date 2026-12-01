@@ -11,3 +11,4 @@ target/
 *.log
 *.bat
 *.ps1
+*.lnk

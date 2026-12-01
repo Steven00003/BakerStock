@@ -3671,3 +3671,185 @@ img, svg {
 		color: #000 !important;
 	}
 }
+
+
+/* Dashboard por rol */
+.dashboard__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	gap: var(--espacio-4);
+	margin-top: var(--espacio-4);
+}
+
+.tarjeta-metrica {
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--radio-md, .75rem);
+	padding: var(--espacio-4);
+	box-shadow: var(--sombra-suave, 0 2px 8px rgba(0,0,0,.06));
+	display: flex;
+	flex-direction: column;
+	gap: var(--espacio-2);
+}
+
+.tarjeta-metrica__etiqueta {
+	font-size: .85rem;
+	font-weight: 600;
+	color: var(--texto-suave);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+
+.tarjeta-metrica__valor {
+	font-size: 1.75rem;
+	font-weight: 700;
+	color: var(--marron-oscuro, var(--marron));
+	line-height: 1.1;
+	word-break: break-word;
+}
+
+.tarjeta-metrica__ayuda {
+	font-size: .85rem;
+	color: var(--texto-tenue);
+}
+
+.dashboard__graficas {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: var(--espacio-4);
+	margin-top: var(--espacio-5);
+}
+
+.panel-grafica {
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--radio-md, .75rem);
+	padding: var(--espacio-4);
+}
+
+.panel__titulo {
+	font-size: 1rem;
+	font-weight: 600;
+	margin-bottom: var(--espacio-3);
+	color: var(--marron);
+}
+
+.barra-grafica {
+	display: grid;
+	grid-template-columns: 8rem 1fr auto;
+	gap: var(--espacio-2);
+	align-items: center;
+	margin-bottom: var(--espacio-2);
+}
+
+.barra-grafica__barra {
+	height: .75rem;
+	background: var(--trigo);
+	border-radius: 999px;
+	min-width: 2px;
+}
+
+.vacio-grafica {
+	color: var(--texto-suave);
+	font-style: italic;
+	padding: var(--espacio-3) 0;
+}
+
+
+/* Clases detectadas en la auditoría de plantillas */
+.dashboard {
+	display: block;
+}
+
+.dashboard__cabecera {
+	margin-bottom: var(--espacio-4);
+}
+
+.dashboard__titulo {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--marron);
+	margin-bottom: var(--espacio-1);
+}
+
+.dashboard__subtitulo {
+	color: var(--texto-suave);
+	font-size: .95rem;
+}
+
+.barra-grafica__etiqueta {
+	font-size: .85rem;
+	color: var(--texto-suave);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.barra-grafica__valor {
+	font-size: .85rem;
+	font-weight: 600;
+	color: var(--marron-oscuro, var(--marron));
+}
+
+.detalle-lista {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--espacio-2);
+}
+
+.panel-filtros {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: var(--espacio-3);
+	align-items: end;
+	margin-bottom: var(--espacio-4);
+}
+
+.panel-filtros__campo {
+	display: flex;
+	flex-direction: column;
+	gap: var(--espacio-1);
+}
+
+.panel-filtros__acciones {
+	display: flex;
+	gap: var(--espacio-2);
+	align-items: center;
+}
+
+.panel-formulario {
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--radio-md, .75rem);
+	padding: var(--espacio-4);
+}
+
+.paginacion {
+	display: flex;
+	gap: var(--espacio-2);
+	justify-content: center;
+	margin-top: var(--espacio-4);
+}
+
+.rejilla-resumen {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: var(--espacio-3);
+	margin-bottom: var(--espacio-4);
+}
+
+.precio-unitario,
+.subtotal {
+	font-variant-numeric: tabular-nums;
+}
+
+.barra-ok {
+	background: var(--exito, #2e7d32);
+}
+
+.vapor-1 {
+	opacity: .35;
+}

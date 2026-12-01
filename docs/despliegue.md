@@ -10,7 +10,8 @@ Definirlas en el proveedor, nunca en el repositorio:
 - `PORT`: puerto asignado por el proveedor (Render/Railway). El perfil `cloud` usa `${PORT:8080}`.
 - `BAKERSTOCK_SEED_PASSWORD`: contraseña de los usuarios sembrados por el `DataSeeder`.
 - `BAKERSTOCK_DEMO_ACCESO`: `true` solo para sustentación; por defecto `false`.
-- `BAKERSTOCK_CARGA_DEMO`: `true` solo si se quiere sembrar 50 insumos y 200 lotes; por defecto `false`.
+- `BAKERSTOCK_CARGA_DEMO`: `true` solo para el historial de ventas de demostración; por defecto `false`.
+- `BAKERSTOCK_CARGA_VOLUMEN`: `true` solo para sembrar 50 insumos y 200 lotes de prueba de volumen; por defecto `false`.
 - `SPRING_PROFILES_ACTIVE=cloud`.
 
 ## SSL del proveedor

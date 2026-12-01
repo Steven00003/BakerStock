@@ -59,12 +59,15 @@ public class DataSeeder implements ApplicationRunner {
 	private final VentaRepository ventaRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final boolean cargaDemo;
+	private final boolean cargaVolumen;
 
 	public DataSeeder(Clock clock, UsuarioRepository usuarioRepository, InsumoRepository insumoRepository,
 			LoteRepository loteRepository, MovimientoInventarioRepository movimientoRepository,
 			ProveedorRepository proveedorRepository, RecetaRepository recetaRepository,
 			ProductoRepository productoRepository, VentaRepository ventaRepository,
-			PasswordEncoder passwordEncoder, @Value("${bakerstock.carga-demo:false}") boolean cargaDemo) {
+			PasswordEncoder passwordEncoder,
+			@Value("${bakerstock.carga-demo:false}") boolean cargaDemo,
+			@Value("${bakerstock.carga-volumen:false}") boolean cargaVolumen) {
 		this.clock = clock;
 		this.usuarioRepository = usuarioRepository;
 		this.insumoRepository = insumoRepository;
@@ -76,6 +79,7 @@ public class DataSeeder implements ApplicationRunner {
 		this.ventaRepository = ventaRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.cargaDemo = cargaDemo;
+		this.cargaVolumen = cargaVolumen;
 	}
 
 	@Override
@@ -84,7 +88,7 @@ public class DataSeeder implements ApplicationRunner {
 		seedInsumos();
 		seedProveedores();
 		seedReceta();
-		seedCargaDemo();
+		seedCargaVolumen();
 		seedDemoVentas();
 	}
 
@@ -199,11 +203,11 @@ public class DataSeeder implements ApplicationRunner {
 	/**
 	 * Carga opcional para medir NFR-BAK-001 (AC-N001.1): completa la base de
 	 * datos hasta 50 insumos y 200 lotes. Se activa con la propiedad
-	 * bakerstock.carga-demo=true (por ejemplo al arrancar:
-	 * --bakerstock.carga-demo=true).
+	 * bakerstock.carga-volumen=true (por ejemplo al arrancar:
+	 * --bakerstock.carga-volumen=true).
 	 */
-	private void seedCargaDemo() {
-		if (!cargaDemo) {
+	private void seedCargaVolumen() {
+		if (!cargaVolumen) {
 			return;
 		}
 		LocalDate hoy = LocalDate.now(clock);
